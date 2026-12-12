@@ -1,15 +1,20 @@
 <!doctype html>
 <html lang="nl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1424"><meta name="description" content="WeerKompas — Europees weer uit 17 gratis bronnen, waaronder Yr: radar, satelliet, 10 weermodellen, ensemble-pluim, luchtkwaliteit, pollen, waarschuwingen en fietsplanner.">
 <title>WeerKompas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml"><link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WeerKompas"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://api.open-meteo.com"><link rel="preconnect" href="https://geocoding-api.open-meteo.com">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#0b1424;--panel:#121f33;--panel2:#182840;--line:#263851;--text:#edf4ff;--muted:#9aabc2;--blue:#61b8ff;--cyan:#53d5d0;--green:#42c98a;--amber:#f2bd61;--orange:#f08a4b;--red:#f47777;--shadow:0 12px 32px #0003}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:linear-gradient(180deg,#0d192b,#091220 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}button,input,select{font:inherit}button{cursor:pointer;color:inherit}a{color:var(--blue)}
-.app{max-width:1440px;margin:auto;padding:18px 22px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#65c4ff,#367de0);display:grid;place-items:center;font-size:25px;box-shadow:0 8px 24px #2584e455}.brand h1{font-size:21px;letter-spacing:.2px;margin:0}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+.app{max-width:1440px;margin:auto;padding:max(18px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px #2584e455;flex:none}.logo img{width:100%;height:100%;display:block}.brand h1{font-size:21px;letter-spacing:.2px;margin:0}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
 .top-actions{display:flex;gap:8px;align-items:center}.pill,.btn,.tab{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:9px 12px;color:var(--text)}.pill{font-size:12px;color:var(--muted)}.btn:hover,.tab:hover{border-color:#5b9ed0}.btn.primary{background:#1b5790;border-color:#317bb6}.tab.active,.btn.active{background:#194e78;border-color:#4ca7e7}
 .progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));z-index:3000;transition:width .4s,opacity .4s;opacity:0}.progress.on{opacity:1;width:70%}
 .searchbar{display:flex;gap:8px;position:relative;margin-bottom:16px}.searchbar input{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--text);outline:none;font-size:16px}.searchbar input:focus{border-color:var(--blue)}.suggestions{position:absolute;z-index:1500;top:52px;left:0;right:0;background:#17263d;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}.suggestions button{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 14px;border-bottom:1px solid var(--line)}.suggestions button:hover,.suggestions button:focus{background:#243a58;outline:none}.suggestions small{color:var(--muted)}
@@ -27,7 +32,7 @@
 .map-wrap{height:520px;border-radius:14px;overflow:hidden;border:1px solid var(--line);position:relative}#map{height:100%;width:100%;background:#0e1726}.map-controls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.map-note{font-size:11px;color:var(--muted);margin-top:8px}.legend{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);margin-top:8px}.gradient{height:8px;flex:1;border-radius:8px;background:linear-gradient(90deg,#3b83c8,#47c8c0,#f1d45c,#ef874b,#c34f65)}
 .timeline{display:flex;align-items:center;gap:10px;margin-top:10px}.timeline input{flex:1;accent-color:var(--blue)}.timeline b{min-width:96px;font-size:13px;white-space:nowrap}
 .gv{font:600 11px system-ui;color:#0b1424;padding:2px 6px;border-radius:9px;white-space:nowrap;box-shadow:0 1px 4px #0007;display:inline-flex;gap:3px;align-items:center;transform:translate(-50%,-50%)}.gv span{display:inline-block;font-size:13px;line-height:1}
-.planner{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input,.field select{width:100%;background:#1b2b43;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);font-size:16px;color-scheme:dark}
+.risks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.risk{background:#1a2a42;border-radius:12px;padding:10px 11px}.risk-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;font-size:13px}.aur{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #1f3048;font-size:13px}.aur .lvl{min-width:58px;text-align:center;margin-top:2px}.day{cursor:pointer}.day:hover{border-color:#4a6a92}.day.sel{border-color:var(--blue)}.planner{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input,.field select{width:100%;background:#1b2b43;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);font-size:16px;color-scheme:dark}
 .result{margin-top:12px;padding:13px;border-radius:13px;background:#1a2b42;border:1px solid var(--line)}.result.good{border-color:#27885f}.result.warn{border-color:#a47a39}.result.bad{border-color:#a44a4a}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th{text-align:left;color:var(--muted);font-weight:500;font-size:11px;padding:6px 8px;border-bottom:1px solid var(--line)}.tbl td{padding:8px;border-bottom:1px solid #1f3048;white-space:nowrap}.tbl td.num,.tbl th.num{text-align:right}.tbl .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}.scroll{overflow-x:auto}
 .notice{padding:11px 13px;border-radius:12px;background:#1b2b43;border:1px solid var(--line);font-size:12px;color:var(--muted);margin-top:12px}
@@ -42,13 +47,16 @@
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d3352;border:1px solid #3d6a9a;padding:10px 16px;border-radius:12px;z-index:3000;font-size:13px;box-shadow:var(--shadow)}
 .hidden{display:none!important}.leaflet-container{font:12px system-ui}.leaflet-control-attribution{font-size:9px!important;background:#0b1424cc!important;color:#9aabc2!important}.leaflet-control-attribution a{color:#9fd0ff!important}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#132239;color:#eef5ff}.leaflet-control-zoom a{background:#14243a!important;color:white!important;border-color:#30445f!important}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-@media(max-width:850px){.app{padding:13px 12px 30px}.hero,.grid2{grid-template-columns:1fr}.current-meta{grid-template-columns:repeat(3,1fr)}.map-wrap{height:420px}.top{align-items:flex-start}.top-actions .pill{display:none}}
+@media(max-width:850px){.app{padding:max(13px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.hero,.grid2{grid-template-columns:1fr}.current-meta{grid-template-columns:repeat(3,1fr)}.map-wrap{height:420px}.top{align-items:flex-start}.top-actions .pill{display:none}}
 @media(max-width:520px){.brand h1{font-size:18px}.logo{width:39px;height:39px}.top-actions .btn{padding:8px}.day{grid-template-columns:1fr 30px .8fr .7fr;font-size:12px}.day .wind,.day .sun{display:none}.planner{grid-template-columns:1fr}.current-meta{grid-template-columns:repeat(2,1fr)}.temp{font-size:50px}.btn .lbl{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head>
 <body><div class="progress" id="progress"></div><main class="app">
-<header class="top"><div class="brand"><div class="logo">🌦️</div><div><h1>WeerKompas</h1><small>Europa • 17 gratis bronnen</small></div></div><div class="top-actions"><span class="pill" id="updated">Gegevens laden…</span><button class="btn" id="locate" title="Mijn locatie">📍 <span class="lbl">Mijn locatie</span></button><button class="btn" id="refresh" title="Vernieuwen">↻ <span class="lbl">Vernieuwen</span></button></div></header>
+<header class="top"><div class="brand"><div class="logo"><img src="icons/favicon.svg" alt="WeerKompas-logo"></div><div><h1>WeerKompas</h1><small id="brandSub">Europa • gratis bronnen</small></div></div><div class="top-actions"><span class="pill" id="updated">Gegevens laden…</span><button class="btn" id="locate" title="Mijn locatie">📍 <span class="lbl">Mijn locatie</span></button><button class="btn" id="shareBtn" title="Delen">↗ <span class="lbl">Delen</span></button><button class="btn" id="refresh" title="Vernieuwen">↻ <span class="lbl">Vernieuwen</span></button></div></header>
 <div class="searchbar"><input id="search" placeholder="Zoek een plaats in Europa…" autocomplete="off" aria-label="Zoek een plaats"><button class="btn primary" id="searchBtn">Zoek</button><div class="suggestions hidden" id="suggestions" role="listbox"></div></div>
+<section class="section card"><div class="section-head"><h2>Neerslag komende 3 uur</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tiny" id="nowSrc">bronnen laden…</span><button class="tab" id="notifyBtn">🔕 Regenmelding</button></div></div><div class="nowhead" id="nowHead">Laden…</div><div class="fig" id="nowFig" style="height:170px;margin-bottom:6px"></div><div class="chips" id="nowChips"></div><div class="tiny" style="margin-top:8px">Blauwe staaf: gewogen mediaan van alle bronnen (mm/uur). Lichte staaf: natste bron. Gele stippellijn: aandeel bronnen dat neerslag geeft. Weging: radar (Buienradar) ×4, 15-minutenmodellen ×2, uurmodellen en Yr ×1.</div></section>
+<section class="section card"><div class="section-head"><h2 id="hourTitle">Uurlijkse verwachting</h2><div class="tabs"><button class="tab" data-hours="3">3 uur</button><button class="tab active" data-hours="8">8 uur</button><button class="tab" data-hours="24">24 uur</button><button class="tab" data-hours="48">48 uur</button><button class="tab" data-hours="168">7 dagen</button></div></div><div class="fig" id="hourFig"></div><div class="hourly" id="hourly"></div><div class="tiny" id="hourNote">Lijn: temperatuur · Blauwe staven: neerslag (mm/uur; bij 3 uur per 5 minuten uit alle bronnen gecombineerd) · Stippellijn: neerslagkans · Donkere banden: nacht</div></section>
+<section class="section card"><div class="section-head"><h2>Droogfietsplanner</h2><span class="tiny">Neerslag tijdens je rit</span></div><div class="planner"><div class="field"><label for="depart">Vertrektijd (lokale tijd van de locatie)</label><input id="depart" type="datetime-local"></div><div class="field"><label for="duration">Reistijd (minuten)</label><select id="duration"><option>10</option><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option><option>75</option><option>90</option><option>120</option></select></div><div class="field"><label for="heading">Ik fiets richting</label><select id="heading"><option value="">— onbekend —</option><option value="0">Noord</option><option value="45">Noordoost</option><option value="90">Oost</option><option value="135">Zuidoost</option><option value="180">Zuid</option><option value="225">Zuidwest</option><option value="270">West</option><option value="315">Noordwest</option></select></div><button class="btn" id="departNow">Nu vertrekken</button></div><div class="result" id="rideResult">Vul je vertrektijd in.</div><div class="result" id="bestRide">Beste vertrekmoment wordt berekend…</div><div class="tiny" style="margin-top:8px">Binnen 3 uur gebruikt de planner de gecombineerde verwachting van alle bronnen hierboven, daarna de uurverwachting. Het is een inschatting voor één punt, niet voor je hele route.</div></section>
 <div class="alerts" id="alerts"></div>
 
 <section class="hero">
@@ -57,20 +65,17 @@
 <div class="current-meta"><div class="metric"><b id="rainNow">—</b><span>Neerslag / uur</span></div><div class="metric"><b id="windNow">—</b><span>Wind</span></div><div class="metric"><b id="gustNow">—</b><span>Windstoten</span></div><div class="metric"><b id="humidityNow">—</b><span>Luchtvochtigheid</span></div><div class="metric"><b id="pressNow">—</b><span>Luchtdruk</span></div><div class="metric"><b id="cloudNow">—</b><span>Bewolking</span></div><div class="metric"><b id="visNow">—</b><span>Zicht</span></div><div class="metric"><b id="uvNow">—</b><span>UV-index</span></div></div></div>
 <div class="card"><div class="place-line"><b>Vandaag in één oogopslag</b><span class="tiny" id="todayDate"></span></div><div class="side-stats"><div class="stat"><strong id="hiLo">— / —</strong><span>Minimum / maximum</span></div><div class="stat"><strong id="rainChance">—</strong><span>Neerslagkans vandaag</span></div><div class="stat"><strong id="sunHours">—</strong><span>Zonuren</span></div><div class="stat"><strong id="windDir">—</strong><span>Windrichting</span></div><div class="stat"><strong id="sunTimes">—</strong><span id="dayLen">Zon op / onder</span></div><div class="stat"><strong id="moonNow">—</strong><span id="moonTxt">Maanfase</span></div></div><div class="notice" id="normalToday">Klimaatnormaal 1991–2020 wordt berekend…</div><div class="notice" id="summary">De actuele verwachting wordt opgehaald.</div></div>
 </section>
+<section class="section card"><div class="section-head"><h2>Weerrisico's komende 24 uur</h2><span class="tiny">Onweer, gladheid, mist, storm, sneeuw, temperatuur, UV</span></div><div class="risks" id="risks"></div></section>
+<section class="section card"><div class="section-head"><h2>Noorderlicht</h2><span class="tiny">NOAA SWPC Kp-index · 3 nachten</span></div><div class="nowhead" id="auroraHead" style="font-size:16px">Noorderlichtverwachting laden…</div><div id="auroraNights"></div><div class="fig" id="auroraFig" style="height:170px;margin-top:10px"></div><div class="tiny">Staven: Kp-index per 3 uur (licht = gemeten, fel = verwachting). Paarse stippellijn: Kp die nodig is om noorderlicht op jouw breedtegraad met het blote oog te zien; met een camera lukt het soms al bij 1 punt lager. Kijk vanaf een donkere plek laag naar het noorden.</div></section>
 
-<section class="section grid-auto">
-<div class="card"><div class="section-head"><h2>Neerslag komende 2 uur</h2><span class="tiny" id="nowSrc"></span></div><div class="nowhead" id="nowHead">Laden…</div><div class="nowbars" id="nowBars"></div><div class="nowaxis" id="nowAxis"></div><div class="tiny" style="margin-top:8px">Buienradar (5 min, NL/BE) of Open-Meteo 15-minutenmodel (ICON-D2, AROME e.a.). Schaal in mm per uur.</div></div>
-<div class="card hidden" id="brCard"><div class="section-head"><h2>Buienradar</h2><span class="tiny" id="brStationTime"></span></div><div class="kv" id="brStation"></div><div class="tiny" id="brStationName" style="margin:8px 0 12px"></div><b id="brTitle"></b><div class="tiny" id="brMeta" style="margin:3px 0 8px"></div><div class="report" id="brReport"></div></div>
-</section>
-
-<section class="section card"><div class="section-head"><h2>Uurlijkse verwachting</h2><div class="tabs"><button class="tab active" data-hours="24">24 uur</button><button class="tab" data-hours="48">48 uur</button><button class="tab" data-hours="168">7 dagen</button></div></div><div class="fig" id="hourFig"></div><div class="hourly" id="hourly"></div><div class="tiny">Lijn: temperatuur · Blauwe staven: neerslag (mm/uur) · Stippellijn: neerslagkans · Donkere banden: nacht</div></section>
 
 <section class="section card"><div class="section-head"><h2>Yr · MET Norway</h2><span class="tiny" id="yrUpd"></span></div><div class="nowhead" id="yrHead" style="font-size:15px">Laden…</div><div class="hourly" id="yrHours"></div><div class="tiny">Verwachting van <a href="https://www.yr.no" target="_blank" rel="noopener">Yr</a> (Locationforecast 2.0). Het bereik is Yr's minimum–maximum voor de neerslag per uur. Data: MET Norway, CC BY 4.0.</div></section>
+<section class="section card hidden" id="brCard"><div class="section-head"><h2>Buienradar</h2><span class="tiny" id="brStationTime"></span></div><div class="kv" id="brStation"></div><div class="tiny" id="brStationName" style="margin:8px 0 12px"></div><b id="brTitle"></b><div class="tiny" id="brMeta" style="margin:3px 0 8px"></div><div class="report" id="brReport"></div></section>
 
 <section class="section card"><div class="section-head"><h2>Verwachting per dag</h2><span class="tiny">16 dagen · met afwijking t.o.v. klimaatnormaal 1991–2020</span></div><div class="days" id="days"></div></section>
 
 <section class="section card"><div class="section-head"><h2>Weerkaart Europa</h2><span class="tiny" id="mapLayerLabel">Neerslagradar</span></div>
-<div class="map-controls"><button class="tab active" data-layer="radar">🌧 Radar</button><button class="tab" data-layer="snow">❄ Sneeuwradar</button><button class="tab" data-layer="sat">🛰 Satelliet</button><button class="tab" data-layer="temp">🌡 Temperatuur</button><button class="tab" data-layer="wind">💨 Wind</button><button class="tab" data-layer="gust">🌬 Windstoten</button><button class="tab" data-layer="precip">💧 Neerslag</button><button class="tab" data-layer="cloud">☁ Bewolking</button></div>
+<div class="map-controls"><button class="tab active" data-layer="radar">🌧 Radar</button><button class="tab" data-layer="snow">❄ Sneeuwradar</button><button class="tab" data-layer="live">🛰 Live satelliet</button><button class="tab" data-layer="light">⚡ Bliksem</button><button class="tab" data-layer="sat">🔍 Satelliet detail</button><button class="tab" data-layer="temp">🌡 Temperatuur</button><button class="tab" data-layer="wind">💨 Wind</button><button class="tab" data-layer="gust">🌬 Windstoten</button><button class="tab" data-layer="precip">💧 Neerslag</button><button class="tab" data-layer="cloud">☁ Bewolking</button></div>
 <div class="map-wrap"><div id="map"></div></div>
 <div class="timeline" id="timeline"><button class="btn" id="playBtn" aria-label="Afspelen">▶</button><input type="range" id="timeRange" min="0" max="0" value="0" aria-label="Tijdstip"><b id="timeLbl">—</b></div>
 <div class="legend"><span id="legendLeft">Licht</span><div class="gradient" id="legendGrad"></div><span id="legendRight">Zwaar</span></div><div class="map-note" id="mapNote">Tik op de kaart om het weer op dat punt te bekijken.</div></section>
@@ -78,21 +83,23 @@
 <section class="section card"><div class="section-head"><h2>Modelvergelijking · 11 weermodellen</h2><span class="tiny">Komende 24 uur (grafiek 72 uur)</span></div><div class="fig tall" id="modelFig"></div><div class="chips" id="modelLegend" style="margin-bottom:10px"></div><div class="scroll"><table class="tbl" id="modelTbl"><thead><tr><th>Model</th><th>Bron</th><th class="num">Min–max</th><th class="num">Gem.</th><th class="num">Neerslag</th><th class="num">Max wind</th></tr></thead><tbody><tr><td colspan="6" class="tiny">Modellen laden…</td></tr></tbody></table></div><div class="notice" id="modelNote">Modellen van verschillende weerdiensten laten zien hoe zeker de verwachting is.</div></section>
 
 <section class="section card"><div class="section-head"><h2>Ensemble-pluim</h2><span class="tiny" id="ensSrc">10 dagen</span></div><div class="fig tall" id="ensFig"></div><div class="chips" id="ensDays"></div><div class="notice">Het ensemble draait hetzelfde model tientallen keren met kleine verschillen. Brede band = onzeker. Donkere band: 10–90% van de leden, lichte band: alle leden, witte lijn: mediaan, gele stippellijn: hoofdverwachting. Percentages: kans op ≥1 mm neerslag per dag.</div></section>
+<section class="section card"><div class="section-head"><h2>Hoe verandert de verwachting?</h2><span class="tiny">Open-Meteo eerdere modelruns</span></div><div class="fig" id="trendFig"></div><div class="chips" id="trendLegend"></div><div class="notice" id="trendNote">Laden…</div></section>
 
 <section class="section grid-auto">
 <div class="card"><div class="section-head"><h2>Luchtkwaliteit & pollen</h2><span class="tiny">CAMS Europa</span></div><div id="aqMain" class="tiny">Laden…</div><div class="kv" id="aqKv" style="margin-top:10px"></div><h3 style="font-size:14px;margin:14px 0 8px">Pollen</h3><div class="chips" id="pollen"></div></div>
 <div class="card"><div class="section-head"><h2>Klimaat & records</h2><span class="tiny">ERA5 1991–2020</span></div><div id="climate" class="tiny">Laden…</div></div>
-<div class="card"><div class="section-head"><h2>Zee & rivier</h2><span class="tiny">Marine + GloFAS</span></div><div id="marine" class="tiny">Laden…</div><div class="fig" id="floodFig" style="height:120px;margin-top:12px"></div><div id="flood" class="tiny"></div></div>
+<div class="card"><div class="section-head"><h2>Zee & rivier</h2><span class="tiny">Getij, golven, GloFAS</span></div><div id="marine" class="tiny">Laden…</div><div class="fig" id="floodFig" style="height:120px;margin-top:12px"></div><div id="flood" class="tiny"></div></div>
+<div class="card"><div class="section-head"><h2>Tuin & bodem</h2><span class="tiny">Verdamping, bodemvocht</span></div><div id="garden" class="tiny">Laden…</div></div>
+<div class="card"><div class="section-head"><h2>Hemel & ruimteweer</h2><span class="tiny">Sterren, maan, gouden uur</span></div><div id="sky" class="tiny">Laden…</div></div>
 </section>
 
-<section class="section card"><div class="section-head"><h2>Droogfietsplanner</h2><span class="tiny">Neerslag tijdens je rit</span></div><div class="planner"><div class="field"><label for="depart">Vertrektijd (lokale tijd van de locatie)</label><input id="depart" type="datetime-local"></div><div class="field"><label for="duration">Reistijd (minuten)</label><select id="duration"><option>10</option><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option><option>75</option><option>90</option><option>120</option></select></div><button class="btn" id="departNow">Nu vertrekken</button></div><div class="result" id="rideResult">Vul je vertrektijd in.</div><div class="result" id="bestRide">Beste vertrekmoment wordt berekend…</div><div class="tiny" style="margin-top:8px">Gebruikt 5-minutendata van Buienradar of 15-minutendata van Open-Meteo als die er zijn, anders uurdata. Het is een inschatting voor één punt, niet voor je hele route.</div></section>
 
 <section class="section grid2">
 <div class="card"><div class="section-head"><h2>Favoriete locaties</h2></div><div class="favorites" id="favorites"></div></div>
 <div class="card"><div class="section-head"><h2>Bronnenstatus</h2><span class="tiny" id="srcCount"></span></div><div class="srcs" id="sources"></div></div>
 </section>
 
-<div class="footer">WeerKompas gebruikt alleen gratis bronnen zonder API-sleutel: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0; modellen van ECMWF, DWD, NOAA, KNMI, Météo-France, Met Office, DMI, MET Norway, ECCC, JMA; CAMS, ERA5, GloFAS via Copernicus) • <a href="https://www.yr.no" target="_blank" rel="noopener">Yr</a>: weerdata van MET Norway (<a href="https://api.met.no" target="_blank" rel="noopener">api.met.no</a>, CC BY 4.0) • <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a> radar • <a href="https://www.buienradar.nl" target="_blank" rel="noopener">Buienradar</a> (niet-commercieel gebruik) • <a href="https://meteoalarm.org" target="_blank" rel="noopener">MeteoAlarm</a> (EUMETNET) • <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a> satelliet • <a href="https://www.bigdatacloud.com" target="_blank" rel="noopener">BigDataCloud</a> • Kaart © OpenStreetMap-bijdragers © CARTO. De gratis Open-Meteo API is bedoeld voor niet-commercieel gebruik. Gratis bronnen hebben geen gegarandeerde beschikbaarheid; verwachtingen zijn indicatief. Volg bij gevaarlijk weer altijd de officiële waarschuwingen.</div>
+<div class="footer">WeerKompas gebruikt alleen gratis bronnen zonder API-sleutel: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0; modellen van ECMWF, DWD, NOAA, KNMI, Météo-France, Met Office, DMI, MET Norway, ECCC, JMA; CAMS, ERA5, GloFAS via Copernicus) • <a href="https://www.yr.no" target="_blank" rel="noopener">Yr</a>: weerdata van MET Norway (<a href="https://api.met.no" target="_blank" rel="noopener">api.met.no</a>, CC BY 4.0) • <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a> radar • <a href="https://www.buienradar.nl" target="_blank" rel="noopener">Buienradar</a> (niet-commercieel gebruik) • <a href="https://meteoalarm.org" target="_blank" rel="noopener">MeteoAlarm</a> (EUMETNET) • <a href="https://view.eumetsat.int" target="_blank" rel="noopener">EUMETSAT</a> live satelliet & bliksem (Meteosat) • <a href="https://www.swpc.noaa.gov" target="_blank" rel="noopener">NOAA SWPC</a> ruimteweer • <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a> satelliet • <a href="https://www.bigdatacloud.com" target="_blank" rel="noopener">BigDataCloud</a> • Kaart © OpenStreetMap-bijdragers © CARTO. De gratis Open-Meteo API is bedoeld voor niet-commercieel gebruik. Gratis bronnen hebben geen gegarandeerde beschikbaarheid; verwachtingen zijn indicatief. Volg bij gevaarlijk weer altijd de officiële waarschuwingen.</div>
 </main>
 <div class="toast hidden" id="toast"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -106,7 +113,7 @@ const qs=o=>new URLSearchParams(o).toString();
 const OM="https://api.open-meteo.com/v1/forecast?";
 const DEF={name:"Veenendaal, Utrecht, Nederland",lat:52.0286,lon:5.5589,cc:"NL",admin1:"Utrecht"};
 const last=store.get("wk_last",null);
-const state={...DEF,...(last&&typeof last.lat==="number"?last:{}),data:null,hours:24,layer:"radar",map:null,marker:null,overlay:null,grid:null,frames:[],frame:0,playing:null,req:0,now:null,normals:null,favorites:store.get("wk_favs",[])};
+const state={...DEF,...(last&&typeof last.lat==="number"?last:{}),data:null,hours:8,layer:"radar",map:null,marker:null,overlay:null,grid:null,frames:[],frame:0,playing:null,req:0,now:null,normals:null,favorites:store.get("wk_favs",[])};
 if(!Array.isArray(state.favorites))state.favorites=[];
 
 const weather={0:["☀️","Helder"],1:["🌤️","Overwegend helder"],2:["⛅","Half bewolkt"],3:["☁️","Bewolkt"],45:["🌫️","Mist"],48:["🌫️","Rijpmist"],51:["🌦️","Lichte motregen"],53:["🌦️","Motregen"],55:["🌧️","Dichte motregen"],56:["🌧️","Lichte aanvriezende motregen"],57:["🌧️","Dichte aanvriezende motregen"],61:["🌦️","Lichte regen"],63:["🌧️","Regen"],65:["🌧️","Zware regen"],66:["🌧️","Lichte ijzel"],67:["🌧️","Zware ijzel"],71:["🌨️","Lichte sneeuw"],73:["❄️","Sneeuw"],75:["❄️","Zware sneeuw"],77:["🌨️","Sneeuwkorrels"],80:["🌦️","Lichte regenbuien"],81:["🌧️","Regenbuien"],82:["⛈️","Zware regenbuien"],85:["🌨️","Lichte sneeuwbuien"],86:["❄️","Zware sneeuwbuien"],95:["⛈️","Onweer"],96:["⛈️","Onweer met hagel"],99:["⛈️","Zwaar onweer met hagel"]};
@@ -135,10 +142,10 @@ function toast(msg){const t=$("toast");t.textContent=msg;t.classList.remove("hid
 function stale(id){return id!==state.req}
 
 /* ---------- bronnenstatus ---------- */
-const SRC_LIST=[["om","Open-Meteo verwachting","ECMWF/ICON/GFS best match, 16 dagen"],["om15","Open-Meteo 15 minuten","ICON-D2, AROME, HRRR e.a."],["yr","Yr verwachting","MET Norway Locationforecast 2.0"],["models","10 nationale weermodellen","via Open-Meteo"],["ens","Ensemble (pluim)","ECMWF ENS / ICON-EPS / GEFS"],["air","Luchtkwaliteit & pollen","Copernicus CAMS"],["marine","Golven & zeewater","Open-Meteo Marine"],["flood","Rivierafvoer","Copernicus GloFAS"],["clim","Klimaatnormaal & records","ERA5 1991–2020"],["geo","Plaatsen zoeken","Open-Meteo Geocoding"],["rv","Neerslagradar","RainViewer"],["gibs","Satellietbeeld","NASA GIBS VIIRS"],["br","Regen komende 2 uur","Buienradar (NL/BE)"],["brf","Stations & weerbericht","Buienradar (NL)"],["ma","Weerwaarschuwingen","MeteoAlarm / EUMETNET"],["bdc","Locatienaam bij GPS","BigDataCloud"],["tiles","Achtergrondkaart","OpenStreetMap / CARTO"]];
+const SRC_LIST=[["om","Open-Meteo verwachting","ECMWF/ICON/GFS best match, 16 dagen"],["om15","Open-Meteo 15 minuten","ICON-D2, AROME, HRRR e.a."],["yr","Yr verwachting","MET Norway Locationforecast 2.0"],["models","10 nationale weermodellen","via Open-Meteo"],["ens","Ensemble (pluim)","ECMWF ENS / ICON-EPS / GEFS"],["air","Luchtkwaliteit & pollen","Copernicus CAMS"],["marine","Golven & zeewater","Open-Meteo Marine"],["flood","Rivierafvoer","Copernicus GloFAS"],["clim","Klimaatnormaal & records","ERA5 1991–2020"],["prev","Eerdere modelruns","Open-Meteo Previous Runs"],["garden","Bodem & verdamping","Open-Meteo (FAO-56 ET₀)"],["eum","Live satelliet","EUMETSAT Meteosat (MTG/MSG)"],["eumli","Bliksem","EUMETSAT MTG Lightning Imager"],["kp","Noorderlicht (Kp-index)","NOAA SWPC"],["geo","Plaatsen zoeken","Open-Meteo Geocoding"],["rv","Neerslagradar","RainViewer"],["gibs","Satellietbeeld","NASA GIBS VIIRS"],["br","Regenradar 2 uur","Buienradar (NL/BE)"],["brf","Stations & weerbericht","Buienradar (NL)"],["ma","Weerwaarschuwingen","MeteoAlarm / EUMETNET"],["bdc","Locatienaam bij GPS","BigDataCloud"],["tiles","Achtergrondkaart","OpenStreetMap / CARTO"]];
 const SRC={};SRC_LIST.forEach(([k])=>SRC[k]={st:"wait",note:"wacht"});
 function src(k,st,note){SRC[k]={st,note:note||""};renderSources()}
-function renderSources(){let ok=0;$("sources").innerHTML=SRC_LIST.map(([k,n,w])=>{const s=SRC[k];if(s.st==="ok")ok++;const cls=s.st==="ok"?"ok":s.st==="err"?"err":"na";return `<div class="src"><span class="dot ${cls}"></span><div>${esc(n)} <small>· ${esc(w)}</small></div><small>${esc(s.note)}</small></div>`}).join("");$("srcCount").textContent=ok+" van "+SRC_LIST.length+" actief"}
+function renderSources(){let ok=0;$("sources").innerHTML=SRC_LIST.map(([k,n,w])=>{const s=SRC[k];if(s.st==="ok")ok++;const cls=s.st==="ok"?"ok":s.st==="err"?"err":"na";return `<div class="src"><span class="dot ${cls}"></span><div>${esc(n)} <small>· ${esc(w)}</small></div><small>${esc(s.note)}</small></div>`}).join("");$("srcCount").textContent=ok+" van "+SRC_LIST.length+" actief";$("brandSub").textContent="Europa • "+SRC_LIST.length+" gratis bronnen"}
 
 /* ---------- grafiekmotor ---------- */
 const charts=new Map();const ro=new ResizeObserver(es=>es.forEach(e=>{const f=charts.get(e.target);if(f)f()}));
@@ -153,9 +160,9 @@ function chart(box,cfg){
  let lo=Math.floor(Math.min(...vals))-1,hi=Math.ceil(Math.max(...vals))+1;
  const X=t=>L0+(W-L0-R0)*(t-t0)/(t1-t0),Y=v=>T0+th*(1-(v-lo)/(hi-lo));let g="";
  (cfg.nights||[]).forEach(([a,b])=>{const x1=X(Math.max(a,t0)),x2=X(Math.min(b,t1));if(x2>x1)g+=`<rect x="${x1}" y="${T0}" width="${x2-x1}" height="${base-T0}" fill="#000" opacity=".18"/>`});
- const st=niceStep((hi-lo)/4);for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){const y=Y(v);g+=`<line x1="${L0}" x2="${W-R0}" y1="${y}" y2="${y}" stroke="#263851" stroke-width="1"/><text x="${L0-5}" y="${y+3.5}" text-anchor="end">${fmt(v)}°</text>`}
+ const st=niceStep((hi-lo)/4);for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){const y=Y(v);g+=`<line x1="${L0}" x2="${W-R0}" y1="${y}" y2="${y}" stroke="#263851" stroke-width="1"/><text x="${L0-5}" y="${y+3.5}" text-anchor="end">${fmt(v,st<1?1:0)}°</text>`}
  if(cfg.zero&&lo<0&&hi>0)g+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(0)}" y2="${Y(0)}" stroke="#61b8ff" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/>`;
- const span=t1-t0,o=off(),narrow=W<520;const stepX=span>4*86400?86400:span>36*3600?(narrow?12:6)*3600:(narrow?6:3)*3600;
+ const span=t1-t0,o=off(),narrow=W<520;const stepX=span>4*86400?86400:span>36*3600?(narrow?12:6)*3600:span>12*3600?(narrow?6:3)*3600:span>5*3600?(narrow?2:1)*3600:(narrow?3600:1800);
  for(let t=Math.ceil((t0+o)/stepX)*stepX-o;t<=t1;t+=stepX){const x=X(t);if(x<L0+12||x>W-R0-12)continue;const lbl=stepX===86400?tfmt(t,{weekday:"short",day:"numeric"}):(Math.round((t+o)/3600)%24===0?tfmt(t,{weekday:"short"}):hhmm(t));g+=`<line x1="${x}" x2="${x}" y1="${T0}" y2="${base}" stroke="#263851" stroke-width="${stepX===86400||lbl.length<5?1:.5}" opacity=".7"/><text x="${x}" y="${H-6}" text-anchor="middle">${esc(lbl)}</text>`}
  if(cfg.bars){const b=cfg.bars,mx=Math.max(b.min||2,...b.pts.map(p=>p[1]||0)),bw=Math.max(1,(W-L0-R0)*b.w/span*.75);b.pts.forEach(([t,v])=>{if(!v||t<t0||t>t1)return;const hh=Math.max(1.5,bh*v/mx);g+=`<rect x="${X(t)-bw/2}" y="${base-hh}" width="${bw}" height="${hh}" rx="1.5" fill="${b.color||"#4fa8f0"}" opacity=".9"/>`});g+=`<text x="${W-R0+4}" y="${base-bh+8}">${fmt(mx,mx<10?1:0)}</text><text x="${W-R0+4}" y="${base}">mm</text>`;
   if(b.prob){let d="";b.prob.forEach(([t,p],i)=>{if(p==null||t<t0||t>t1)return;d+=(d?"L":"M")+X(t).toFixed(1)+" "+(base-bh*p/100).toFixed(1)});g+=`<path d="${d}" fill="none" stroke="#8fd3ff" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/>`}}
@@ -169,19 +176,19 @@ function nightsFrom(daily){const n=[];if(!daily)return n;const sr=daily.sunrise,
 /* ---------- hoofdverwachting ---------- */
 function nowIdx(h){const n=nowS();const i=h.time.findIndex(t=>t>n-3600);return i<0?0:i}
 async function loadAll(){
- const id=++state.req;setBusy(1);
+ const id=++state.req;setBusy(1);state.nc={};
  $("placeName").textContent=state.name;
  $("coords").textContent=Math.abs(state.lat).toFixed(2)+"° "+(state.lat>=0?"N":"Z")+" · "+Math.abs(state.lon).toFixed(2)+"° "+(state.lon>=0?"O":"W");
  try{
   const d=await getJSON(OM+qs({latitude:state.lat,longitude:state.lon,
    current:"temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m",
-   hourly:"temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,weather_code,cloud_cover,visibility,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day",
+   hourly:"temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,weather_code,cloud_cover,visibility,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day,cape,soil_temperature_0cm,snow_depth",
    daily:"weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum,precipitation_hours,precipitation_probability_max,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant",
    forecast_days:"16",timezone:"auto",timeformat:"unixtime",wind_speed_unit:"kmh"}));
-  if(stale(id))return;state.data=d;src("om","ok",hhmm(nowS()));renderMain();
+  if(stale(id))return;state.data=d;src("om","ok",hhmm(nowS()));renderMain();store.set("wk_cache",{k:state.lat.toFixed(3)+","+state.lon.toFixed(3),at:Date.now(),d});
   $("updated").textContent="Bijgewerkt "+new Date().toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
  }catch(e){if(stale(id))return;src("om","err",e.message);$("summary").textContent="Weergegevens konden niet worden geladen. Controleer je internetverbinding en probeer opnieuw.";$("currentDesc").textContent="Niet beschikbaar";console.error(e);return}finally{setBusy(-1)}
- [loadNowcast,loadYr,loadModels,loadEnsemble,loadAir,loadMarine,loadFlood,loadClimate,loadBuienradar,loadWarnings].forEach(f=>{setBusy(1);f(id).catch(e=>console.warn(f.name,e)).finally(()=>setBusy(-1))});
+ [loadNowcast,loadYr,loadModels,loadTrend,loadGarden,loadSky,loadEnsemble,loadAir,loadMarine,loadFlood,loadClimate,loadBuienradar,loadWarnings].forEach(f=>{setBusy(1);f(id).catch(e=>console.warn(f.name,e)).finally(()=>setBusy(-1))});
  if(state.layer)refreshLayerData();
 }
 function renderMain(){
@@ -204,51 +211,84 @@ function renderMain(){
  const tmin=Math.min(...h.temperature_2m.slice(ni,ni+24));if(tmin<=0)parts.push("Kans op vorst (tot "+fmt(tmin)+"°), mogelijk gladheid.");
  const snow=h.snowfall.slice(ni,ni+24).reduce((a,b)=>a+(b||0),0);if(snow>=0.5)parts.push("Er kan "+fmt(snow,1)+" cm sneeuw vallen.");
  $("summary").textContent=parts.join(" ");
- renderHours();renderDays();renderRide();renderNormalToday();
+ renderHours();renderDays();renderRide();renderNormalToday();renderRisks();
 }
 function moon(){const syn=29.530588853,ref=Date.UTC(2000,0,6,18,14)/1000;const age=(((nowS()-ref)/86400)%syn+syn)%syn;const N=[[1.85,"🌑","Nieuwe maan"],[5.54,"🌒","Wassende sikkel"],[9.23,"🌓","Eerste kwartier"],[12.92,"🌔","Wassende maan"],[16.61,"🌕","Volle maan"],[20.3,"🌖","Afnemende maan"],[23.99,"🌗","Laatste kwartier"],[27.68,"🌘","Afnemende sikkel"],[31,"🌑","Nieuwe maan"]];const f=N.find(n=>age<n[0]);return{icon:f[1],name:f[2],illum:Math.round((1-Math.cos(2*Math.PI*age/syn))/2*100)}}
 
+function hourStart(h){if(state.dayFrom){const i=h.time.findIndex(t=>t>=state.dayFrom);if(i>=0)return i}return nowIdx(h)}
 function renderHours(){
- const d=state.data;if(!d)return;const h=d.hourly,s=nowIdx(h),e=Math.min(s+state.hours,h.time.length),step=state.hours>48?3:1;let html="";
+ const d=state.data;if(!d)return;const h=d.hourly,s=hourStart(h),e=Math.min(s+state.hours+(state.hours<=8?1:0),h.time.length),step=state.hours>48?3:1;let html="";
  for(let i=s;i<e;i+=step){const[ic]=desc(h.weather_code[i],h.is_day[i]);const p=h.precipitation_probability[i]??0;const nd=i>s&&hhmm(h.time[i])==="00:00";
-  html+=`<div class="hour${nd?" newday":""}"><small>${i===s?"Nu":nd||step>1&&hhmm(h.time[i])<"03:00"?esc(tfmt(h.time[i],{weekday:"short"}))+" "+hhmm(h.time[i]):hhmm(h.time[i])}</small><div class="ico">${ic}</div><b>${fmt(h.temperature_2m[i])}°</b><small>💧 ${fmt(p)}%</small><small>${fmt(h.precipitation[i],1)} mm</small><small>${arrow(h.wind_direction_10m[i])} ${fmt(h.wind_speed_10m[i])} km/u</small><div class="rainbar"><i style="width:${p}%"></i></div></div>`}
+  html+=`<div class="hour${nd?" newday":""}"><small>${i===s&&!state.dayFrom?"Nu":nd||step>1&&hhmm(h.time[i])<"03:00"?esc(tfmt(h.time[i],{weekday:"short"}))+" "+hhmm(h.time[i]):hhmm(h.time[i])}</small><div class="ico">${ic}</div><b>${fmt(h.temperature_2m[i])}°</b><small>💧 ${fmt(p)}%</small><small>${fmt(h.precipitation[i],1)} mm</small><small>${arrow(h.wind_direction_10m[i])} ${fmt(h.wind_speed_10m[i])} km/u</small><div class="rainbar"><i style="width:${p}%"></i></div></div>`}
  $("hourly").innerHTML=html;
- register($("hourFig"),()=>{const d=state.data;if(!d)return;const h=d.hourly,s=nowIdx(h),e=Math.min(s+state.hours,h.time.length)-1;
+ $("hourTitle").textContent=state.dayFrom?"Uurlijkse verwachting · "+tfmt(state.dayFrom,{weekday:"long",day:"numeric",month:"long"}):"Uurlijkse verwachting";
+ register($("hourFig"),()=>{const d=state.data;if(!d)return;const h=d.hourly,s=hourStart(h),e=Math.min(s+state.hours+(state.hours<=8?1:0),h.time.length)-1;const sl=state.ncSlots,fine=state.hours<=3&&!state.dayFrom&&sl&&sl.some(x=>x.n);
   chart($("hourFig"),{t0:h.time[s],t1:h.time[e],nights:nightsFrom(d.daily),zero:true,aria:"Temperatuur en neerslag per uur",
    series:[{pts:h.time.map((t,i)=>[t,h.apparent_temperature[i]]),color:"#9aabc2",w:1,dash:"4 3",op:.6},{pts:h.time.map((t,i)=>[t,h.temperature_2m[i]]),color:"#f2bd61",w:2.4,labels:true}],
-   bars:{pts:h.time.map((t,i)=>[t-1800,h.precipitation[i]]),w:3600,min:2,prob:h.time.map((t,i)=>[t,h.precipitation_probability[i]])}})});
+   bars:fine?{pts:sl.filter(x=>x.n).map(x=>[x.t+150,x.med]),w:300,min:1,prob:sl.filter(x=>x.n).map(x=>[x.t+150,x.prob])}:{pts:h.time.map((t,i)=>[t-1800,h.precipitation[i]]),w:3600,min:2,prob:h.time.map((t,i)=>[t,h.precipitation_probability[i]])}})});
 }
 function renderDays(){
  const d=state.data?.daily;if(!d)return;const N=state.normals;
  $("days").innerHTML=d.time.map((t,i)=>{const[ic,tx]=desc(d.weather_code[i]);let an="";
   if(N){const k=mdKey(t),nm=N.mx[k];if(nm!=null&&d.temperature_2m_max[i]!=null){const a=d.temperature_2m_max[i]-nm;an=`<span class="anom ${a>=1.5?"w":a<=-1.5?"c":"n"}" title="Normaal max ${fmt(nm,1)}°">${a>0?"+":""}${fmt(a)}°</span>`}}
   const snow=d.snowfall_sum[i]>=0.5?` · ❄ ${fmt(d.snowfall_sum[i],1)} cm`:"";
-  return `<div class="day"><div><b>${i===0?"Vandaag":i===1?"Morgen":esc(dayLbl(t))}</b><div class="tiny">${tx} · ${fmt(d.precipitation_probability_max[i])}%</div></div><div class="ico">${ic}</div><div class="range"><span>${fmt(d.temperature_2m_min[i])}°</span><b>${fmt(d.temperature_2m_max[i])}°</b>${an}</div><div class="tiny">💧 ${fmt(d.precipitation_sum[i],1)} mm${snow}</div><div class="tiny wind">${arrow(d.wind_direction_10m_dominant[i])} ${fmt(d.wind_speed_10m_max[i])} km/u · stoten ${fmt(d.wind_gusts_10m_max[i])}</div><div class="tiny sun">☀ ${fmt(d.sunshine_duration[i]/3600,1)} u · UV ${fmt(d.uv_index_max[i])}</div></div>`}).join("");
+  return `<div class="day${state.dayFrom===t||(!state.dayFrom&&i===0)?" sel":""}" data-day="${t}" role="button" tabindex="0" aria-label="Uurverwachting ${esc(dayLbl(t))}"><div><b>${i===0?"Vandaag":i===1?"Morgen":esc(dayLbl(t))}</b><div class="tiny">${tx} · ${fmt(d.precipitation_probability_max[i])}%</div></div><div class="ico">${ic}</div><div class="range"><span>${fmt(d.temperature_2m_min[i])}°</span><b>${fmt(d.temperature_2m_max[i])}°</b>${an}</div><div class="tiny">💧 ${fmt(d.precipitation_sum[i],1)} mm${snow}</div><div class="tiny wind">${arrow(d.wind_direction_10m_dominant[i])} ${fmt(d.wind_speed_10m_max[i])} km/u · stoten ${fmt(d.wind_gusts_10m_max[i])}</div><div class="tiny sun">☀ ${fmt(d.sunshine_duration[i]/3600,1)} u · UV ${fmt(d.uv_index_max[i])}</div></div>`}).join("");
 }
 
 /* ---------- nowcast: Buienradar / Open-Meteo 15 min ---------- */
 const inBR=()=>state.lat>49.3&&state.lat<54.2&&state.lon>2.3&&state.lon<7.6;
 function parseBR(txt){const off0=off(),n=nowS(),mid=Math.floor((n+off0)/86400)*86400-off0;let prev=0;const pts=[];
  txt.trim().split(/\r?\n/).forEach(line=>{const m=line.trim().match(/^(\d+)\|(\d{1,2}):(\d{2})/);if(!m)return;let t=mid+(+m[2])*3600+(+m[3])*60;if(t<n-3*3600)t+=86400;if(prev&&t<prev)t+=86400;prev=t;const v=+m[1];pts.push({t,mm:v<=0?0:Math.round(10**((v-109)/32)*100)/100})});return pts}
+/* Gecombineerde nowcast: elke bron levert intervallen {a,b,mm (mm/uur)} met een gewicht */
+const NC15=[["ICON-D2","icon_d2"],["HARMONIE NL","knmi_harmonie_arome_netherlands"],["AROME","meteofrance_arome_france_hd"],["HARMONIE DMI","dmi_harmonie_arome_europe"],["UKMO 2 km","ukmo_uk_deterministic_2km"],["Open-Meteo mix","best_match"]];
+const NC_H=3*3600;
+function ncAdd(key,name,w,iv,kind){const n=nowS();iv=iv.filter(i=>i.b>n-300&&i.a<n+NC_H+600&&i.mm!=null);if(!iv.length)return;(state.nc??={})[key]={name,w,iv,kind};renderNowcast();renderRide()}
 async function loadNowcast(id){
- let pts=null,source="";
- if(inBR()){try{const t=await getText(`https://gpsgadget.buienradar.nl/data/raintext?lat=${state.lat.toFixed(2)}&lon=${state.lon.toFixed(2)}`);if(stale(id))return;const p=parseBR(t);if(p.length>3){pts=p;source="Buienradar · 5 min";src("br","ok",p.length+" tijdstappen")}else throw Error("leeg")}catch(e){src("br","err","geblokkeerd/onbereikbaar")}}else src("br","na","alleen NL/BE");
- try{const m=await getJSON(OM+qs({latitude:state.lat,longitude:state.lon,minutely_15:"precipitation",forecast_minutely_15:"16",past_minutely_15:"1",timezone:"auto",timeformat:"unixtime"}));if(stale(id))return;
-  const mm=m.minutely_15;state.m15=mm.time.map((t,i)=>({t,mm:(mm.precipitation[i]||0)*4}));src("om15","ok",mm.time.length+" kwartieren");if(!pts){pts=state.m15;source="Open-Meteo · 15 min"}}catch(e){src("om15","err",e.message)}
- if(stale(id))return;state.now={pts:pts||[],source};renderNowcast();renderRide();
+ renderNowcast();const jobs=[];
+ if(inBR())jobs.push((async()=>{try{const t=await getText(`https://gpsgadget.buienradar.nl/data/raintext?lat=${state.lat.toFixed(2)}&lon=${state.lon.toFixed(2)}`);if(stale(id))return;const p=parseBR(t);if(p.length<4)throw Error("leeg");
+   ncAdd("br","Buienradar",4,p.map(x=>({a:x.t,b:x.t+300,mm:x.mm})),"radar · 5 min");src("br","ok",p.length+" tijdstappen")}catch(e){src("br","err","geblokkeerd/onbereikbaar")}})());
+ else src("br","na","alleen NL/BE");
+ let ok15=0;
+ NC15.forEach(([name,mdl])=>jobs.push((async()=>{try{const m=await getJSON(OM+qs({latitude:state.lat,longitude:state.lon,models:mdl,minutely_15:"precipitation",forecast_minutely_15:"16",past_minutely_15:"1",timezone:"auto",timeformat:"unixtime"}));if(stale(id))return;
+   const q=m.minutely_15;if(!q?.precipitation||q.precipitation.slice(0,12).some(v=>v==null))return;ok15++;
+   ncAdd("m_"+mdl,name,mdl==="best_match"?1:2,q.time.map((t,i)=>({a:t-900,b:t,mm:q.precipitation[i]*4})),"15 min")}catch(e){}})()));
+ await Promise.all(jobs);if(stale(id))return;src("om15",ok15?"ok":"err",ok15+" modellen met dekking");
 }
+function ncCombine(){
+ const S=Object.values(state.nc||{}),t0=Math.floor(nowS()/300)*300,out=[];
+ for(let k=0;k<NC_H/300;k++){const g=t0+k*300+150,v=[];S.forEach(s=>{const x=s.iv.find(i=>g>=i.a&&g<i.b);if(x)v.push([Math.max(0,x.mm),s.w])});
+  if(!v.length){out.push({t:g-150,n:0});continue}v.sort((a,b)=>a[0]-b[0]);const W=v.reduce((a,b)=>a+b[1],0);let acc=0,med=0;for(const[m,w]of v){acc+=w;if(acc>=W/2){med=m;break}}
+  out.push({t:g-150,med,max:v[v.length-1][0],prob:Math.round(v.filter(x=>x[0]>=0.1).reduce((a,b)=>a+b[1],0)/W*100),n:v.length})}
+ return out}
 function renderNowcast(){
- const n=state.now;$("nowSrc").textContent=n?.source||"";const pts=(n?.pts||[]).filter(p=>p.t>=nowS()-600&&p.t<=nowS()+2*3600+300);
- if(!pts.length){$("nowHead").textContent="Geen korte-termijndata beschikbaar";$("nowBars").innerHTML="";$("nowAxis").innerHTML="";return}
- const sc=v=>Math.min(100,Math.log10(1+v)/Math.log10(1+10)*100);
- $("nowBars").innerHTML=pts.map(p=>`<i class="${p.mm<0.05?"z":""}" style="height:${p.mm<0.05?2:Math.max(6,sc(p.mm))}%" title="${hhmm(p.t)}: ${fmt(p.mm,1)} mm/u"></i>`).join("");
- $("nowAxis").innerHTML=[0,Math.floor(pts.length/2),pts.length-1].map(i=>`<span>${i===0?"Nu":hhmm(pts[i].t)}</span>`).join("");
- const wet=pts.map(p=>p.mm>=0.1),mx=Math.max(...pts.map(p=>p.mm));let head;
- if(!wet.some(Boolean))head="☀️ Komende 2 uur droog";
- else if(wet[0]){const k=wet.indexOf(false);head=k<0?`🌧 Neerslag houdt aan (max ${fmt(mx,1)} mm/u)`:`🌧 Nu neerslag, droog vanaf ${hhmm(pts[k].t)}`}
- else{const k=wet.indexOf(true);head=`🌦 Droog tot ${hhmm(pts[k].t)}, daarna tot ${fmt(mx,1)} mm/u`}
+ const S=Object.entries(state.nc||{}),sl=state.ncSlots=ncCombine();const n=S.length;
+ $("nowSrc").textContent=state.name.split(", ")[0]+" · "+(n?n+" bron"+(n>1?"nen":""):"bronnen laden…");
+ if(!sl.some(s=>s.n)){$("nowHead").textContent=n?"Geen korte-termijndata":"Korte-termijnverwachting laden…";$("nowFig").innerHTML="";$("nowChips").innerHTML="";return}
+ const c=sl.filter(s=>s.n),wet=c.map(s=>s.med>=0.1),mx=Math.max(...c.map(s=>s.med)),pmax=Math.max(...c.map(s=>s.prob));let head;
+ if(!wet.some(Boolean))head=pmax>=30?`🌤 Waarschijnlijk droog, maar ${pmax}% van de bronnen ziet een bui`:"☀️ Komende 3 uur droog volgens vrijwel alle bronnen";
+ else if(wet[0]){const k=wet.indexOf(false);head=k<0?`🌧 Neerslag houdt aan (tot ${fmt(mx,1)} mm/u)`:`🌧 Nu neerslag, droog vanaf ${hhmm(c[k].t)}`}
+ else{const k=wet.indexOf(true);head=`🌦 Droog tot ${hhmm(c[k].t)}, daarna tot ${fmt(mx,1)} mm/u (${c[k].prob}% eens)`}
  $("nowHead").textContent=head;
+ const t0=sl[0].t,t1=t0+NC_H;
+ const items=S.sort((a,b)=>b[1].w-a[1].w).map(([k,s])=>{let mm=0,cov=0;s.iv.forEach(i=>{const a=Math.max(i.a,t0),b=Math.min(i.b,t1);if(b>a){mm+=i.mm*(b-a)/3600;cov+=b-a}});return{s,mm,cov,html:`<span class="chip" title="${esc(s.kind)}"><i style="background:${mm>=0.2?"#58b9ff":mm>=0.05?"#8fc6ef":"#4b5d75"}"></i>${esc(s.name)}: ${fmt(mm,1)} mm${cov<NC_H-900?" <small class='tiny'>("+fmt(cov/3600,1)+"u)</small>":""}</span>`}});
+ const fine=items.filter(x=>x.s.w>1),hr=items.filter(x=>x.s.w<=1);let html=fine.map(x=>x.html).join("");
+ if(hr.length){const v=hr.map(x=>x.mm).sort((a,b)=>a-b),wetN=v.filter(m=>m>=0.2).length;html+=`<details style="width:100%"><summary class="chip" style="display:inline-block;cursor:pointer;list-style:none">＋ ${hr.length} overige modellen: ${wetN} nat, mediaan ${fmt(v[Math.floor(v.length/2)],1)} mm</summary><div class="chips" style="margin-top:6px">${hr.map(x=>x.html).join("")}</div></details>`}
+ $("nowChips").innerHTML=html;
+ register($("nowFig"),drawNow);checkNotify();if(state.hours<=3&&state.data&&!state.dayFrom)renderHours();
 }
+function drawNow(){
+ const box=$("nowFig"),sl=state.ncSlots;if(!sl||!sl.some(s=>s.n))return;const W=box.clientWidth,H=box.clientHeight;if(!W)return;
+ const L0=34,R0=34,T0=16,B0=20,ph=H-T0-B0,sc=v=>Math.min(1,Math.log10(1+v*2)/Math.log10(21)),Y=v=>T0+ph*(1-sc(v)),bw=(W-L0-R0)/sl.length;let g="";
+ [[0.1,"0,1"],[1,"1"],[3,"3"],[10,"10"]].forEach(([v,l])=>{const y=Y(v);g+=`<line x1="${L0}" x2="${W-R0}" y1="${y}" y2="${y}" stroke="#263851"/><text x="${L0-5}" y="${y+3.5}" text-anchor="end">${l}</text>`});
+ g+=`<text x="${L0-5}" y="9" text-anchor="end">mm/u</text><text x="${W-R0+5}" y="9">kans</text>`;
+ [0,50,100].forEach(p=>g+=`<text x="${W-R0+5}" y="${T0+ph*(1-p/100)+3.5}">${p}%</text>`);
+ let d="";sl.forEach((s,k)=>{const x=L0+k*bw;if(!s.n){g+=`<rect x="${x}" y="${T0}" width="${bw}" height="${ph}" fill="#000" opacity=".15"/>`;return}
+  if(s.max>=0.05){const h=T0+ph-Y(s.max);g+=`<rect x="${x+bw*.12}" y="${T0+ph-h}" width="${bw*.76}" height="${h}" rx="1.5" fill="#58b9ff" opacity=".22"/>`}
+  if(s.med>=0.05){const h=Math.max(2,T0+ph-Y(s.med));g+=`<rect x="${x+bw*.12}" y="${T0+ph-h}" width="${bw*.76}" height="${h}" rx="1.5" fill="#4fa8f0"/>`}
+  d+=(d?"L":"M")+(x+bw/2).toFixed(1)+" "+(T0+ph*(1-s.prob/100)).toFixed(1)});
+ g+=`<path d="${d}" fill="none" stroke="#f2bd61" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+ sl.forEach((s,k)=>{if(k%6)return;const x=L0+k*bw;g+=`<line x1="${x}" x2="${x}" y1="${T0}" y2="${T0+ph}" stroke="#263851" opacity=".6"/><text x="${x}" y="${H-5}" text-anchor="${k?"middle":"start"}">${k?hhmm(s.t):"Nu"}</text>`});
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gecombineerde neerslagverwachting komende 3 uur">${g}</svg>`}
 
 /* ---------- Buienradar stations & weerbericht ---------- */
 function stripHTML(s){try{return new DOMParser().parseFromString(String(s||"").replace(/<br\s*\/?>/gi,"\n").replace(/<\/p>/gi,"\n\n"),"text/html").body.textContent.replace(/\n{3,}/g,"\n\n").trim()}catch(e){return String(s||"")}}
@@ -322,7 +362,9 @@ async function loadModels(id){
   return{name,org,color,min:Math.min(...tt),max:Math.max(...tt),avg:tt.reduce((a,b)=>a+b,0)/tt.length,rain:h.precipitation.slice(s,s+24).reduce((a,b)=>a+(b||0),0),wind:Math.max(...h.wind_speed_10m.slice(s,s+24).map(v=>v||0)),pts:h.time.map((t,k)=>[t,h.temperature_2m[k]]),cover:tt.length}});
  {const hr=yr?yr.pts.filter(p=>p.h===1&&p.t>n-3600).slice(0,24):[];const tt=hr.map(p=>p.T).filter(v=>v!=null);
   vals.unshift(tt.length>=6?{name:"Yr",org:"Noorwegen · MET Norway",color:"#ffffff",min:Math.min(...tt),max:Math.max(...tt),avg:tt.reduce((a,b)=>a+b,0)/tt.length,rain:hr.reduce((a,p)=>a+(p.p||0),0),wind:Math.max(...hr.map(p=>p.ws||0)),pts:yr.pts.map(p=>[p.t,p.T]),cover:tt.length}:{name:"Yr",org:"Noorwegen · MET Norway",color:"#ffffff",err:true})}
- state.modelVals=vals;const good=vals.filter(v=>!v.err);src("models",good.length?"ok":"err",good.length+"/"+vals.length+" modellen");
+ state.modelVals=vals;res.forEach((r,i)=>{if(r.status!=="fulfilled")return;const h=r.value.hourly;const s0=h.time.findIndex(t=>t>n-3600);if(s0<0||h.precipitation.slice(s0,s0+4).some(v=>v==null))return;ncAdd("h_"+i,MODELS[i][0],1,h.time.map((t,k)=>({a:t-3600,b:t,mm:h.precipitation[k]})),"uurmodel")});
+ if(yr)ncAdd("yr","Yr",1,yr.pts.filter(p=>p.h===1).map(p=>({a:p.t,b:p.t+3600,mm:p.p})),"MET Norway · uur");
+ const good=vals.filter(v=>!v.err);src("models",good.length?"ok":"err",good.length+"/"+vals.length+" modellen");
  $("modelTbl").tBodies[0].innerHTML=vals.map(v=>v.err?`<tr><td><span class="sw" style="background:${v.color}"></span>${esc(v.name)}</td><td class="tiny">${esc(v.org)}</td><td colspan="4" class="tiny">Geen dekking op deze locatie</td></tr>`:`<tr><td><span class="sw" style="background:${v.color}"></span><b>${esc(v.name)}</b></td><td class="tiny">${esc(v.org)}${v.cover<24?" ("+v.cover+"u)":""}</td><td class="num">${fmt(v.min)}° – ${fmt(v.max)}°</td><td class="num">${fmt(v.avg,1)}°</td><td class="num">${fmt(v.rain,1)} mm</td><td class="num">${fmt(v.wind)} km/u</td></tr>`).join("");
  $("modelLegend").innerHTML=good.map(v=>`<span class="chip"><i style="background:${v.color}"></i>${esc(v.name)}</span>`).join("");
  if(good.length>1){const sp=Math.max(...good.map(v=>v.avg))-Math.min(...good.map(v=>v.avg));const rains=good.map(v=>v.rain).sort((a,b)=>a-b),med=rains[Math.floor(rains.length/2)],wetN=good.filter(v=>v.rain>=1).length;
@@ -334,7 +376,7 @@ async function loadModels(id){
 /* ---------- ensemble ---------- */
 async function loadEnsemble(id){
  let j=null,used="";for(const[m,l]of[["ecmwf_ifs025","ECMWF ENS · 51 leden"],["icon_seamless","DWD ICON-EPS"],["gfs_seamless","NOAA GEFS"]]){try{j=await getJSON("https://ensemble-api.open-meteo.com/v1/ensemble?"+qs({latitude:state.lat,longitude:state.lon,models:m,hourly:"temperature_2m,precipitation",forecast_days:"10",timezone:"auto",timeformat:"unixtime"}),25000);used=l;break}catch(e){}}
- if(stale(id))return;if(!j){src("ens","err","niet beschikbaar");$("ensSrc").textContent="niet beschikbaar";return}
+ if(stale(id))return;if(!j){src("ens","err","niet beschikbaar");$("ensSrc").textContent="niet beschikbaar";charts.delete($("ensFig"));$("ensFig").innerHTML='<div class="tiny" style="padding:24px 4px">Ensembledata is tijdelijk niet beschikbaar. Probeer later opnieuw.</div>';return}
  const h=j.hourly,tk=Object.keys(h).filter(k=>k.startsWith("temperature_2m")),pk=Object.keys(h).filter(k=>k.startsWith("precipitation"));
  const q=(a,p)=>a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))];const band=[],full=[],med=[];
  for(let i=0;i<h.time.length;i+=2){const v=tk.map(k=>h[k][i]).filter(x=>x!=null).sort((a,b)=>a-b);if(v.length<3)continue;const t=h.time[i];band.push([t,q(v,.1),q(v,.9)]);full.push([t,v[0],v[v.length-1]]);med.push([t,q(v,.5)])}
@@ -361,9 +403,9 @@ async function loadAir(id){
 
 /* ---------- zee & rivier ---------- */
 async function loadMarine(id){
- try{const j=await getJSON("https://marine-api.open-meteo.com/v1/marine?"+qs({latitude:state.lat,longitude:state.lon,current:"wave_height,wave_direction,wave_period,sea_surface_temperature",daily:"wave_height_max",forecast_days:"3",timezone:"auto",timeformat:"unixtime"}));if(stale(id))return;
+ try{const j=await getJSON("https://marine-api.open-meteo.com/v1/marine?"+qs({latitude:state.lat,longitude:state.lon,current:"wave_height,wave_direction,wave_period,sea_surface_temperature",hourly:"sea_level_height_msl",daily:"wave_height_max",forecast_days:"3",timezone:"auto",timeformat:"unixtime"}));if(stale(id))return;
   const c=j.current||{};if(c.wave_height==null&&c.sea_surface_temperature==null){$("marine").innerHTML="Geen zeegegevens: deze locatie ligt landinwaarts.";src("marine","na","landinwaarts");return}
-  $("marine").innerHTML=`<div class="kv"><div><b>${fmt(c.wave_height,1)} m</b><span>Golfhoogte</span></div><div><b>${arrow(c.wave_direction)} ${fmt(c.wave_period,1)} s</b><span>Golfperiode</span></div><div><b>${fmt(c.sea_surface_temperature,1)}°</b><span>Zeewater</span></div><div><b>${fmt(Math.max(...(j.daily?.wave_height_max||[]).filter(v=>v!=null)),1)} m</b><span>Max golf 3 dagen</span></div></div>`;src("marine","ok","golven "+fmt(c.wave_height,1)+" m");
+  $("marine").innerHTML=`<div class="kv"><div><b>${fmt(c.wave_height,1)} m</b><span>Golfhoogte</span></div><div><b>${arrow(c.wave_direction)} ${fmt(c.wave_period,1)} s</b><span>Golfperiode</span></div><div><b>${fmt(c.sea_surface_temperature,1)}°</b><span>Zeewater</span></div><div><b>${fmt(Math.max(...(j.daily?.wave_height_max||[]).filter(v=>v!=null)),1)} m</b><span>Max golf 3 dagen</span></div></div>${tides(j.hourly)}`;src("marine","ok","golven "+fmt(c.wave_height,1)+" m");
  }catch(e){$("marine").textContent="Zeegegevens niet beschikbaar voor deze locatie.";src("marine","na","geen data")}
 }
 async function loadFlood(id){
@@ -421,9 +463,10 @@ function initMap(){
 function clearOverlay(){stopPlay();if(state.overlay){state.map.removeLayer(state.overlay);state.overlay=null}state.frames=[]}
 async function setLayer(layer){
  state.layer=layer;document.querySelectorAll("[data-layer]").forEach(b=>b.classList.toggle("active",b.dataset.layer===layer));if(!state.map)return;clearOverlay();
- const lbl={radar:"Neerslagradar",snow:"Sneeuwradar",sat:"Satellietbeeld"}[layer]||GRID[layer].label+" (model)";$("mapLayerLabel").textContent=lbl;
+ const lbl={radar:"Neerslagradar",snow:"Sneeuwradar",sat:"Satelliet detail (NASA)",live:"Live satelliet (EUMETSAT)",light:"Bliksem (EUMETSAT)"}[layer]||GRID[layer].label+" (model)";$("mapLayerLabel").textContent=lbl;
  if(layer==="radar"||layer==="snow")return loadRadar(layer==="snow");
  if(layer==="sat")return loadSat();
+ if(layer==="live"||layer==="light")return loadEum(layer);
  setLegend(...GRID[layer].lg);return loadGrid();
 }
 function refreshLayerData(){setLayer(state.layer)}
@@ -483,7 +526,7 @@ async function searchPlaces(auto){
 $("suggestions").addEventListener("click",e=>{const b=e.target.closest("[data-result]");if(b)choosePlace(lastRes[+b.dataset.result])});
 function choosePlace(p){setPlace({name:[p.name,p.admin1,p.country].filter(Boolean).join(", "),lat:p.latitude,lon:p.longitude,cc:p.country_code||"",admin1:p.admin1||""})}
 function setPlace(p){
- Object.assign(state,{name:p.name,lat:+p.lat,lon:+p.lon,cc:p.cc||"",admin1:p.admin1||"",normals:null,now:null,m15:null});
+ Object.assign(state,{name:p.name,lat:+p.lat,lon:+p.lon,cc:p.cc||"",admin1:p.admin1||"",normals:null,dayFrom:null,trend:null,ens:null,modelVals:null});
  store.set("wk_last",{name:state.name,lat:state.lat,lon:state.lon,cc:state.cc,admin1:state.admin1});
  $("suggestions").classList.add("hidden");$("search").value="";updateFavBtn();
  if(state.map){state.map.setView([state.lat,state.lon],Math.max(state.map.getZoom(),6));state.marker?.setLatLng([state.lat,state.lon])}
@@ -505,35 +548,183 @@ $("searchBtn").onclick=()=>searchPlaces(true);
 const isFav=()=>state.favorites.some(f=>Math.abs(f.lat-state.lat)<.005&&Math.abs(f.lon-state.lon)<.005);
 function updateFavBtn(){$("favoriteBtn").textContent=isFav()?"★ Favoriet":"☆ Favoriet"}
 $("favoriteBtn").onclick=()=>{if(isFav()){state.favorites=state.favorites.filter(f=>!(Math.abs(f.lat-state.lat)<.005&&Math.abs(f.lon-state.lon)<.005));toast("Verwijderd uit favorieten")}else{state.favorites.push({name:state.name,lat:state.lat,lon:state.lon,cc:state.cc,admin1:state.admin1});toast("Toegevoegd aan favorieten")}store.set("wk_favs",state.favorites);renderFavs();updateFavBtn()};
-function renderFavs(){$("favorites").innerHTML=state.favorites.length?state.favorites.map((f,i)=>`<span class="fav"><button data-fav="${i}">${esc(f.name.split(", ")[0])}</button><button data-del="${i}" aria-label="Verwijder ${esc(f.name)}">×</button></span>`).join(""):'<span class="tiny">Nog geen favorieten. Gebruik ☆ bij een locatie.</span>'}
+function renderFavs(){$("favorites").innerHTML=state.favorites.length?state.favorites.map((f,i)=>`<span class="fav"><button data-fav="${i}">${esc(f.name.split(", ")[0])}<span class="tiny" data-favw="${i}"></span></button><button data-del="${i}" aria-label="Verwijder ${esc(f.name)}">×</button></span>`).join(""):'<span class="tiny">Nog geen favorieten. Gebruik ☆ bij een locatie.</span>';loadFavWeather()}
 $("favorites").addEventListener("click",e=>{const a=e.target.closest("[data-fav]"),d=e.target.closest("[data-del]");if(a)setPlace(state.favorites[+a.dataset.fav]);if(d){state.favorites.splice(+d.dataset.del,1);store.set("wk_favs",state.favorites);renderFavs();updateFavBtn()}});
 
 /* ---------- fietsplanner ---------- */
 function rainRate(t){
- const p=state.now?.pts;if(p&&p.length&&t>=p[0].t-450&&t<=p[p.length-1].t+450){let b=p[0];for(const x of p)if(Math.abs(x.t-t)<Math.abs(b.t-t))b=x;return b.mm}
+ const sl=state.ncSlots;if(sl&&sl.length){const k=Math.floor((t-sl[0].t)/300);if(k>=0&&k<sl.length&&sl[k].n)return sl[k].med}
  const h=state.data?.hourly;if(!h)return null;const i=h.time.findIndex(x=>x>=t);return i<0?null:(h.precipitation[i]||0)}
+function slotAgree(start,min){const sl=state.ncSlots;if(!sl||!sl.length)return null;const k0=Math.floor((start-sl[0].t)/300),k1=Math.ceil((start+min*60-sl[0].t)/300);const c=sl.slice(Math.max(0,k0),Math.max(0,k1)).filter(s=>s.n);return c.length?Math.max(...c.map(s=>s.prob)):null}
 function rideStats(start,min){const h=state.data.hourly;let mm=0,ok=true;for(let k=0;k<min;k+=5){const r=rainRate(start+k*60+150);if(r==null)ok=false;mm+=(r||0)*Math.min(5,min-k)/60}
- const idx=h.time.map((t,i)=>i).filter(i=>h.time[i]>start&&h.time[i]-3600<start+min*60);return{ok:ok&&idx.length>0,mm,prob:Math.max(0,...idx.map(i=>h.precipitation_probability[i]||0)),wind:Math.max(0,...idx.map(i=>h.wind_speed_10m[i]||0)),gust:Math.max(0,...idx.map(i=>h.wind_gusts_10m[i]||0)),dir:idx.length?h.wind_direction_10m[idx[0]]:null,temp:idx.length?h.apparent_temperature[idx[0]]:null}}
+ const idx=h.time.map((t,i)=>i).filter(i=>h.time[i]>start&&h.time[i]-3600<start+min*60);return{ok:ok&&idx.length>0,mm,agree:slotAgree(start,min),prob:Math.max(0,...idx.map(i=>h.precipitation_probability[i]||0)),wind:Math.max(0,...idx.map(i=>h.wind_speed_10m[i]||0)),gust:Math.max(0,...idx.map(i=>h.wind_gusts_10m[i]||0)),dir:idx.length?h.wind_direction_10m[Math.min(...idx)]:null,temp:idx.length?h.apparent_temperature[idx[0]]:null}}
 function renderRide(){
  if(!state.data)return;let raw=$("depart").value;if(!raw){const t=Math.ceil(nowS()/900)*900;$("depart").value=toLocalInput(t);raw=$("depart").value}
  const start=fromLocalInput(raw),dur=+$("duration").value,r=rideStats(start,dur);
  if(!r.ok){$("rideResult").className="result";$("rideResult").textContent="Dit tijdstip valt buiten de beschikbare verwachting.";}else{
-  const cls=r.mm<0.1&&r.prob<30?"good":r.mm<1?"warn":"bad";const txt=cls==="good"?"Grote kans op een droge rit.":cls==="warn"?(r.mm<0.1?"Waarschijnlijk droog, maar een bui is niet uitgesloten.":"Kans op wat lichte neerslag onderweg."):"Je wordt waarschijnlijk nat.";
-  $("rideResult").className="result "+cls;$("rideResult").innerHTML=`<b>${txt}</b><div style="margin-top:6px">Verwachte neerslag tijdens rit: <b>${fmt(r.mm,1)} mm</b> · Neerslagkans: <b>${fmt(r.prob)}%</b> · Wind: <b>${arrow(r.dir)} ${dirName(r.dir)} ${fmt(r.wind)} km/u</b> (stoten ${fmt(r.gust)}) · Gevoel: <b>${fmt(r.temp)}°</b></div><div class="tiny" style="margin-top:5px">${hhmm(start)} – ${hhmm(start+dur*60)} · ${esc(dayLbl(start))}</div>`}
+  const risk=Math.max(r.prob,r.agree??0);const cls=r.mm<0.1&&risk<30?"good":r.mm<1?"warn":"bad";const txt=cls==="good"?"Grote kans op een droge rit.":cls==="warn"?(r.mm<0.1?"Waarschijnlijk droog, maar een bui is niet uitgesloten.":"Kans op wat lichte neerslag onderweg."):"Je wordt waarschijnlijk nat.";
+  $("rideResult").className="result "+cls;$("rideResult").innerHTML=`<b>${txt}</b><div style="margin-top:6px">Verwachte neerslag tijdens rit: <b>${fmt(r.mm,1)} mm</b> · Neerslagkans: <b>${fmt(r.prob)}%</b>${r.agree!=null?` · Bronnen die regen zien: <b>${r.agree}%</b>`:""} · Wind: <b>${arrow(r.dir)} ${dirName(r.dir)} ${fmt(r.wind)} km/u</b> (stoten ${fmt(r.gust)}) · Gevoel: <b>${fmt(r.temp)}°</b>${headTxt(r)}</div><div class="tiny" style="margin-top:5px">${hhmm(start)} – ${hhmm(start+dur*60)} · ${esc(dayLbl(start))}</div>`}
  // beste vertrekmoment komende 3 uur
  const t0=Math.ceil(nowS()/900)*900;let best=null;for(let k=0;k<=12;k++){const t=t0+k*900,s=rideStats(t,dur);if(!s.ok)continue;if(!best||s.mm<best.mm-0.05)best={t,...s}}
  const nowS0=rideStats(t0,dur);
  $("bestRide").className="result "+(best&&best.mm<0.1?"good":"warn");
- $("bestRide").innerHTML=best?(best.t===t0||Math.abs(best.mm-nowS0.mm)<0.05?`<b>Beste moment: nu vertrekken</b> <span class="tiny">(≈${fmt(nowS0.mm,1)} mm)</span>`:`<b>Beste vertrekmoment komende 3 uur: ${hhmm(best.t)}</b> <span class="tiny">≈${fmt(best.mm,1)} mm tegen ${fmt(nowS0.mm,1)} mm als je nu gaat</span>`)+` <button class="btn" style="padding:4px 9px;font-size:12px;margin-left:6px" id="useBest">Gebruik</button>`:"Geen data voor de komende uren.";
+ $("bestRide").innerHTML=best?(best.t===t0||Math.abs(best.mm-nowS0.mm)<0.05?`<b>Beste moment: nu vertrekken</b> <span class="tiny">(≈${fmt(nowS0.mm,1)} mm)</span>`:`<b>Beste vertrekmoment komende 3 uur: ${hhmm(best.t)}</b> <span class="tiny">≈${fmt(best.mm,1)} mm tegen ${fmt(nowS0.mm,1)} mm als je nu gaat</span>`)+(best.t!==t0&&Math.abs(best.mm-nowS0.mm)>=0.05?` <button class="btn" style="padding:4px 9px;font-size:12px;margin-left:6px" id="useBest">Gebruik</button>`:""):"Geen data voor de komende uren.";
  const ub=$("useBest");if(ub&&best)ub.onclick=()=>{$("depart").value=toLocalInput(best.t);renderRide()};
 }
-$("depart").onchange=renderRide;$("duration").onchange=renderRide;$("departNow").onclick=()=>{$("depart").value=toLocalInput(Math.ceil(nowS()/300)*300);renderRide()};
+$("depart").onchange=renderRide;$("duration").onchange=()=>{store.set("wk_dur",$("duration").value);renderRide()};$("heading").onchange=()=>{store.set("wk_head",$("heading").value);renderRide()};{const dv=store.get("wk_dur",null),hv=store.get("wk_head",null);if(dv)$("duration").value=dv;if(hv!=null)$("heading").value=hv}
+function headTxt(r){const hv=$("heading").value;if(hv===""||r.dir==null)return"";const c=r.wind*Math.cos((r.dir-(+hv))*Math.PI/180);return Math.abs(c)<4?" · <b>Vooral zijwind</b>":c>0?` · <b>Tegenwind ±${fmt(c)} km/u</b> 😓`:` · <b>Meewind ±${fmt(-c)} km/u</b> 😎`}$("departNow").onclick=()=>{$("depart").value=toLocalInput(Math.ceil(nowS()/300)*300);renderRide()};
 
+/* ---------- weerrisico's ---------- */
+const RL=[["geen","#4b5d75"],["laag","#e4d35c"],["matig","#f08a4b"],["hoog","#f05252"]];
+function renderRisks(){
+ const d=state.data;if(!d)return;const h=d.hourly,s=nowIdx(h),e=Math.min(s+24,h.time.length),sl=k=>(h[k]||[]).slice(s,e),mx=a=>Math.max(-999,...a.filter(v=>v!=null)),mn=a=>Math.min(999,...a.filter(v=>v!=null));
+ const R=[];const cape=mx(sl("cape")),th=sl("weather_code").some(c=>c>=95);
+ R.push(["⛈️","Onweer",th||cape>=1500?3:cape>=800?2:cape>=300?1:0,th?"Onweer in de verwachting":`CAPE max ${fmt(Math.max(0,cape))} J/kg`]);
+ let gl=0,glTxt="Geen risico";const st=sl("soil_temperature_0cm"),pr=sl("precipitation"),rh=sl("relative_humidity_2m"),tt=sl("temperature_2m"),sf=sl("snowfall");
+ st.forEach((v,i)=>{if(v==null||v>0.5)return;if((pr[i]||0)>0.05||(sf[i]||0)>0){gl=Math.max(gl,tt[i]<=1?3:2)}else if(rh[i]>=95){gl=Math.max(gl,1)}});
+ if(gl===3)glTxt="Neerslag op bevroren wegdek";else if(gl===2)glTxt="Natte sneeuw/regen bij vorst aan de grond";else if(gl===1)glTxt="Rijp of opvriezing mogelijk";else if(mn(st)<=0)glTxt="Vorst aan de grond, droog";
+ R.push(["🧊","Gladheid",gl,glTxt]);
+ const vis=mn(sl("visibility"));R.push(["🌫️","Mist",vis<200?3:vis<1000?2:vis<3000?1:0,vis<999?`Zicht tot ${vis<1000?fmt(vis)+" m":fmt(vis/1000,1)+" km"}`:"Geen mist"]);
+ const g=mx(sl("wind_gusts_10m"));R.push(["🌬️","Storm",g>=100?3:g>=75?2:g>=60?1:0,`Stoten tot ${fmt(g)} km/u (${bft(g)} Bft)`]);
+ const snow=sl("snowfall").reduce((a,b)=>a+(b||0),0),sd=mx(sl("snow_depth"));R.push(["❄️","Sneeuw",snow>=5?3:snow>=1?2:snow>=0.2?1:0,snow>=0.2?`${fmt(snow,1)} cm nieuw${sd>0.005?`, sneeuwdek ${fmt(sd*100)} cm`:""}`:sd>0.005?`Sneeuwdek ${fmt(sd*100)} cm`:"Geen sneeuw"]);
+ const tmax=mx(tt),amin=mn(sl("apparent_temperature"));
+ if(tmax>=27)R.push(["🥵","Hitte",tmax>=35?3:tmax>=30?2:1,`Tot ${fmt(tmax)}°`]);else R.push(["🥶","Kou",amin<=-15?3:amin<=-10?2:amin<=-5?1:0,`Gevoel tot ${fmt(amin)}°`]);
+ const uv=mx(sl("uv_index"));R.push(["🕶️","UV",uv>=8?3:uv>=6?2:uv>=3?1:0,`UV-index max ${fmt(uv,1)}`]);
+ $("risks").innerHTML=R.map(([ic,n,l,t])=>`<div class="risk"><div class="risk-top"><span>${ic} <b>${n}</b></span><span class="lvl" style="background:${RL[l][1]}${l?"":";color:#dde6f2"}">${RL[l][0]}</span></div><div class="tiny">${esc(t)}</div></div>`).join("");
+}
+
+/* ---------- trend: eerdere modelruns ---------- */
+const RUNS=[["Laatste run","#f2bd61"],["1 dag eerder","#61b8ff"],["2 dagen eerder","#a78bfa"],["3 dagen eerder","#9aabc2"]];
+async function loadTrend(id){
+ const hv=[];["temperature_2m","precipitation"].forEach(v=>{hv.push(v);for(let k=1;k<=3;k++)hv.push(v+"_previous_day"+k)});
+ try{const j=await getJSON("https://previous-runs-api.open-meteo.com/v1/forecast?"+qs({latitude:state.lat,longitude:state.lon,hourly:hv.join(","),forecast_days:"4",timezone:"auto",timeformat:"unixtime"}));if(stale(id))return;
+  const h=j.hourly,suf=["","_previous_day1","_previous_day2","_previous_day3"];state.trend={h,suf};
+  const d=state.data?.daily;if(d&&d.time.length>1){const a=d.time[1],b=a+86400;const row=suf.map((s,k)=>{const idx=h.time.map((t,i)=>i).filter(i=>h.time[i]>a&&h.time[i]<=b);const T=idx.map(i=>h["temperature_2m"+s][i]).filter(v=>v!=null),P=idx.map(i=>h["precipitation"+s][i]).filter(v=>v!=null);return T.length>12?{k,tmax:Math.max(...T),rain:P.reduce((x,y)=>x+y,0)}:null}).filter(Boolean);
+   if(row.length>1){const f=row[0],l=row[row.length-1],dT=f.tmax-l.tmax,dR=f.rain-l.rain;
+    $("trendNote").innerHTML=`<b>Morgen</b> volgens de modellen van ${row.length} opeenvolgende dagen: `+row.map(r=>`${RUNS[r.k][0].toLowerCase()} ${fmt(r.tmax)}° · ${fmt(r.rain,1)} mm`).join(" — ")+`. ${Math.abs(dT)<1&&Math.abs(dR)<2?"De verwachting is stabiel: dat geeft vertrouwen.":`De verwachting is ${Math.abs(dT)>=1?(dT>0?"warmer":"kouder")+" geworden":""}${Math.abs(dT)>=1&&Math.abs(dR)>=2?" en ":""}${Math.abs(dR)>=2?(dR>0?"natter":"droger")+" geworden":""}.`}`}}
+  $("trendLegend").innerHTML=RUNS.map(r=>`<span class="chip"><i style="background:${r[1]}"></i>${r[0]}</span>`).join("");src("prev","ok","4 runs");
+  register($("trendFig"),()=>{const T=state.trend;if(!T)return;const t0=Math.floor(nowS()/3600)*3600;chart($("trendFig"),{t0,t1:t0+72*3600,nights:nightsFrom(state.data?.daily),zero:true,nowLine:true,aria:"Temperatuur per modelrun",series:T.suf.map((s,k)=>({pts:T.h.time.map((t,i)=>[t,T.h["temperature_2m"+s][i]]),color:RUNS[k][1],w:k?1.5:2.4,dash:k?"5 3":""})).reverse()})});
+ }catch(e){if(stale(id))return;$("trendNote").textContent="Eerdere modelruns niet beschikbaar.";src("prev","err",e.message)}
+}
+
+/* ---------- tuin & bodem ---------- */
+async function loadGarden(id){
+ try{const j=await getJSON(OM+qs({latitude:state.lat,longitude:state.lon,daily:"precipitation_sum,et0_fao_evapotranspiration",hourly:"soil_moisture_3_to_9cm,soil_temperature_6cm",past_days:"7",forecast_days:"7",timezone:"auto",timeformat:"unixtime"}));if(stale(id))return;
+  const d=j.daily,n=nowS();const ti=d.time.findIndex(t=>t<=n&&n<t+86400);const sum=(a,b,k)=>d[k].slice(a,b).reduce((x,y)=>x+(y||0),0);
+  const pR=sum(0,ti,"precipitation_sum"),pE=sum(0,ti,"et0_fao_evapotranspiration"),fR=sum(ti,ti+7,"precipitation_sum"),fE=sum(ti,ti+7,"et0_fao_evapotranspiration"),r3=sum(ti,ti+3,"precipitation_sum");
+  const h=j.hourly,hi=Math.max(0,h.time.findIndex(t=>t>n-3600)),sm=h.soil_moisture_3_to_9cm[hi],stp=h.soil_temperature_6cm[hi];const bal=pR-pE,fb=fR-fE;
+  let adv;if(bal<-10&&r3<5)adv="💧 Water geven aanbevolen: de bodem droogt uit en er komt weinig regen.";else if(bal<-5&&r3<3)adv="🌱 Aan de droge kant; let op jonge planten en potten.";else if(bal>15)adv="🌧 Ruim voldoende water; de grond is nat.";else adv="👍 Geen water geven nodig.";
+  const grow=stp==null?"":stp<5?"Bodem te koud voor groei (onder 5°)":stp<10?"Bodem koel: gras groeit langzaam":"Goede groeitemperatuur";
+  const H=state.data?.hourly;let wash="";if(H){const s=nowIdx(H),hrs=[...Array(6).keys()].map(k=>s+k).filter(i=>i<H.time.length);const dry=hrs.every(i=>(H.precipitation_probability[i]||0)<25&&(H.precipitation[i]||0)<0.1),rh=hrs.reduce((a,i)=>a+H.relative_humidity_2m[i],0)/hrs.length,ws=hrs.reduce((a,i)=>a+H.wind_speed_10m[i],0)/hrs.length;
+   wash=!dry?"Was buiten drogen: niet doen, kans op neerslag.":rh<70&&ws>=8?"Was buiten drogen: prima de komende 6 uur.":rh<85?"Was buiten drogen: kan, maar het gaat langzaam.":"Was buiten drogen: lucht te vochtig."}
+  $("garden").innerHTML=`<div class="nowhead" style="font-size:15px">${adv}</div><div class="kv"><div><b>${bal>=0?"+":""}${fmt(bal)} mm</b><span>Waterbalans 7 dagen terug</span></div><div><b>${fb>=0?"+":""}${fmt(fb)} mm</b><span>Waterbalans 7 dagen vooruit</span></div><div><b>${fmt(pR,1)} / ${fmt(pE,1)}</b><span>Regen / verdamping (mm)</span></div><div><b>${sm!=null?fmt(sm*100)+"%":"—"}</b><span>Bodemvocht 3–9 cm</span></div><div><b>${fmt(stp,1)}°</b><span>Bodem 6 cm</span></div></div><div class="tiny" style="margin-top:8px">${esc(grow)}${grow?". ":""}${esc(wash)}</div><div class="tiny" style="margin-top:6px">Waterbalans = neerslag min referentieverdamping (FAO-56).</div>`;
+  src("garden","ok",`${bal>=0?"+":""}${fmt(bal)} mm`);
+ }catch(e){if(stale(id))return;$("garden").textContent="Bodemdata niet beschikbaar.";src("garden","err",e.message)}
+}
+
+/* ---------- hemel & ruimteweer ---------- */
+async function loadSky(id){
+ const d=state.data;if(!d)return;const day=d.daily,h=d.hourly,n=nowS();
+ const ss=day.sunset[0]>n?day.sunset[0]:day.sunset[1],sr=day.sunrise.find(t=>t>ss)||ss+12*3600;
+ const night=h.time.map((t,i)=>i).filter(i=>h.time[i]>ss&&h.time[i]<=sr),cc=night.length?night.reduce((a,i)=>a+h.cloud_cover[i],0)/night.length:null;const m=moon();
+ $("sky").innerHTML=`<div class="kv"><div><b>${cc==null?"—":fmt(cc)+"%"}</b><span>Bewolking komende nacht</span></div><div><b>${m.icon} ${m.illum}%</b><span>${m.name}</span></div><div><b>${hhmm(ss-3600)}–${hhmm(ss)}</b><span>Gouden uur (±)</span></div><div><b>${hhmm(ss)}–${hhmm(ss+1800)}</b><span>Blauwe uur (±)</span></div></div><div class="tiny" style="margin-top:8px">${cc==null?"":cc<25&&m.illum<40?"✨ Goede nacht voor sterrenkijken.":cc<25?"Helder, maar het maanlicht is fel.":cc<60?"Wisselend bewolkt: af en toe sterren.":"Te bewolkt voor sterrenkijken."}</div>`;
+ await loadAurora(id);
+}
+
+/* ---------- noorderlicht ---------- */
+const kpNeed=()=>Math.max(1,Math.round((66-Math.abs(state.lat))/2));
+const kpCol=k=>k>=8?"#c03ad6":k>=7?"#a855f7":k>=6?"#f05252":k>=5?"#f08a4b":k>=4?"#f2d03b":"#42c98a";
+async function loadAurora(id){
+ try{const j=await getJSON("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json");if(stale(id))return;
+  let rows=j;if(Array.isArray(j[0])){const hd=j[0];rows=j.slice(1).map(r=>Object.fromEntries(hd.map((k,i)=>[k,r[i]])))}
+  rows=rows.map(r=>{const s=String(r.time_tag).replace(" ","T");return{t:Date.parse(s+(/Z|[+-]\d\d:?\d\d$/.test(s)?"":"Z"))/1000,kp:parseFloat(r.kp??r.Kp),obs:String(r.observed||"")}}).filter(r=>!isNaN(r.kp)&&!isNaN(r.t)).sort((a,b)=>a.t-b.t);
+  if(!rows.length)throw Error("lege data");state.kp=rows;renderAurora();src("kp","ok","Kp "+fmt(rows.filter(r=>r.t<=nowS()).pop()?.kp,1));
+ }catch(e){if(stale(id))return;state.kp=null;$("auroraHead").textContent="De noorderlichtverwachting (NOAA) is nu niet bereikbaar. Probeer het later opnieuw.";$("auroraNights").innerHTML="";$("auroraFig").innerHTML="";src("kp","err",e.message)}
+}
+function renderAurora(){
+ const K=state.kp,d=state.data;if(!K||!d)return;const n=nowS(),need=kpNeed(),day=d.daily,h=d.hourly,m=moon();
+ const cur=K.filter(r=>r.t<=n).pop();
+ // nachten: zonsondergang tot zonsopkomst, komende 3
+ const nights=[];for(let i=0;i<day.sunset.length-1&&nights.length<3;i++){const a=day.sunset[i]+3600,b=day.sunrise[i+1]-3600;if(b<n)continue;
+  const blocks=K.filter(r=>r.t+3*3600>Math.max(a,n)&&r.t<b);if(!blocks.length)continue;const kp=Math.max(...blocks.map(r=>r.kp)),top=blocks.find(r=>r.kp===kp);
+  const idx=h.time.map((t,k)=>k).filter(k=>h.time[k]>Math.max(a,n)&&h.time[k]<=b);const cc=idx.length?idx.reduce((s,k)=>s+(h.cloud_cover[k]??0),0)/idx.length:null;
+  let lvl,txt;if(kp>=need){lvl=cc!=null&&cc>=70?1:3;txt=cc!=null&&cc>=70?"Kp hoog genoeg, maar te bewolkt":cc!=null&&cc>=40?"Kans bij opklaringen":"Goede kans! Kijk naar het noorden"}
+  else if(kp>=need-1){lvl=cc!=null&&cc>=70?0:2;txt=cc!=null&&cc>=70?"Kleine kans, en bewolkt":"Alleen met camera aan de noordhorizon"}else{lvl=0;txt="Geen noorderlicht verwacht"}
+  nights.push({a,kp,top,cc,lvl,txt,label:i===0&&n<day.sunset[0]+86400?(n>day.sunset[0]?"Vannacht":"Vanavond"):tfmt(day.sunset[i],{weekday:"long"})+"nacht"})}
+ const best=nights.reduce((x,y)=>y.lvl>(x?.lvl??-1)?y:x,null);
+ $("auroraHead").textContent=!best?"Geen voorspelling beschikbaar.":best.lvl>=3?`🌌 ${best.label}: kans op noorderlicht (Kp ${fmt(best.kp,1)})!`:best.lvl===2?`📷 ${best.label}: noorderlicht hooguit met camera (Kp ${fmt(best.kp,1)})`:`Komende 3 nachten geen noorderlicht verwacht (max Kp ${fmt(Math.max(...nights.map(x=>x.kp)),1)})`;
+ const LV=[["#4b5d75","geen"],["#8fa3bd","klein"],["#f2d03b","camera"],["#a855f7","goed"]];
+ $("auroraNights").innerHTML=`<div class="kv" style="margin-bottom:10px"><div><b style="color:${kpCol(cur?.kp??0)}">${fmt(cur?.kp,1)}</b><span>Kp-index nu</span></div><div><b>Kp ${need}+</b><span>Nodig op ${fmt(Math.abs(state.lat))}°${state.lat>=0?"N":"Z"} (met het blote oog)</span></div><div><b>${m.icon} ${m.illum}%</b><span>Maanlicht</span></div></div>`+
+  nights.map(x=>`<div class="aur"><span class="lvl" style="background:${LV[x.lvl][0]};${x.lvl?"":"color:#dde6f2"}">${LV[x.lvl][1]}</span><div><b>${esc(x.label[0].toUpperCase()+x.label.slice(1))}</b> · max Kp <b style="color:${kpCol(x.kp)}">${fmt(x.kp,1)}</b> rond ${hhmm(x.top.t)}–${hhmm(x.top.t+3*3600)} · bewolking ${x.cc==null?"—":fmt(x.cc)+"%"}<div class="tiny">${esc(x.txt)}</div></div></div>`).join("");
+ register($("auroraFig"),drawAurora);
+}
+function drawAurora(){
+ const K=state.kp,box=$("auroraFig");if(!K||!box.clientWidth)return;const W=box.clientWidth,H=box.clientHeight,n=nowS(),need=kpNeed();
+ const rows=K.filter(r=>r.t>=n-24*3600);if(!rows.length)return;const t0=rows[0].t,t1=rows[rows.length-1].t+3*3600;
+ const L0=26,R0=8,T0=8,B0=22,ph=H-T0-B0,X=t=>L0+(W-L0-R0)*(t-t0)/(t1-t0),Y=k=>T0+ph*(1-k/9);let g="";
+ nightsFrom(state.data?.daily).forEach(([a,b])=>{const x1=X(Math.max(a,t0)),x2=X(Math.min(b,t1));if(x2>x1)g+=`<rect x="${x1}" y="${T0}" width="${x2-x1}" height="${ph}" fill="#000" opacity=".2"/>`});
+ [0,3,5,7,9].forEach(k=>{g+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(k)}" y2="${Y(k)}" stroke="#263851"/><text x="${L0-5}" y="${Y(k)+3.5}" text-anchor="end">${k}</text>`});
+ const bw=(W-L0-R0)*3*3600/(t1-t0);rows.forEach(r=>{const hh=Math.max(1.5,T0+ph-Y(r.kp));g+=`<rect x="${X(r.t)+bw*.1}" y="${T0+ph-hh}" width="${bw*.8}" height="${hh}" rx="2" fill="${kpCol(r.kp)}" opacity="${r.obs==="predicted"?.85:.45}"/>`});
+ g+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(need)}" y2="${Y(need)}" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-R0-2}" y="${Y(need)-4}" text-anchor="end" style="fill:#d6b4ff">nodig hier: Kp ${need}</text>`;
+ const xn=X(n);g+=`<line x1="${xn}" x2="${xn}" y1="${T0}" y2="${T0+ph}" stroke="#f2bd61" stroke-dasharray="2 2"/><text x="${xn+3}" y="${T0+10}" style="fill:#f2bd61">nu</text>`;
+ const o=off();for(let t=Math.ceil((t0+o)/86400)*86400-o;t<t1;t+=86400){const x=X(t);if(x>L0+10&&x<W-R0-10)g+=`<line x1="${x}" x2="${x}" y1="${T0}" y2="${T0+ph}" stroke="#263851"/><text x="${x}" y="${H-6}" text-anchor="middle">${esc(tfmt(t,{weekday:"short",day:"numeric"}))}</text>`}
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kp-index afgelopen dag en verwachting">${g}</svg>`}
+
+/* ---------- favorieten met actueel weer ---------- */
+async function loadFavWeather(){
+ const F=state.favorites;if(!F.length)return;
+ try{const j=await getJSON(OM+qs({latitude:F.map(f=>(+f.lat).toFixed(3)).join(","),longitude:F.map(f=>(+f.lon).toFixed(3)).join(","),current:"temperature_2m,weather_code,is_day,precipitation",timezone:"auto"}));const arr=Array.isArray(j)?j:[j];
+  arr.forEach((v,i)=>{const el=document.querySelector(`[data-favw="${i}"]`);if(el&&v.current)el.textContent=` ${desc(v.current.weather_code,v.current.is_day)[0]} ${fmt(v.current.temperature_2m)}°`})}catch(e){}
+}
+
+/* ---------- regenmelding ---------- */
+state.notify=store.get("wk_notify",false);
+function updNotify(){$("notifyBtn").textContent=state.notify?"🔔 Regenmelding aan":"🔕 Regenmelding";$("notifyBtn").classList.toggle("active",!!state.notify)}
+$("notifyBtn").onclick=async()=>{
+ if(!("Notification" in window))return toast("Deze browser ondersteunt geen meldingen.");
+ if(!state.notify){let p=Notification.permission;if(p!=="granted")p=await Notification.requestPermission();if(p!=="granted")return toast("Geen toestemming voor meldingen.");state.notify=true;toast("Je krijgt een melding als er binnen 30 minuten regen komt (zolang deze pagina openstaat).")}
+ else{state.notify=false;toast("Regenmelding uit")}store.set("wk_notify",state.notify);updNotify()};
+function checkNotify(){
+ if(!state.notify||!("Notification" in window)||Notification.permission!=="granted")return;const c=(state.ncSlots||[]).filter(s=>s.n);if(c.length<7)return;
+ if(c[0].med>=0.1)return;const k=c.findIndex(s=>s.med>=0.1&&s.prob>=50);if(k<1||k>6)return;const key=state.name+Math.floor(c[k].t/3600);if(state.lastNotify===key)return;state.lastNotify=key;
+ const body=`Vanaf ${hhmm(c[k].t)} verwacht ${c[k].prob}% van de bronnen neerslag (${fmt(c[k].med,1)} mm/u).`;
+ try{new Notification("Regen op komst · "+state.name.split(", ")[0],{body})}catch(e){toast("🌧 "+body)}
+}
+
+/* ---------- EUMETSAT live satelliet & bliksem ---------- */
+const EUM={live:{key:"eum",layers:["mtg_fd:rgb_geocolour","msg_fes:rgb_eview","msg_fes:ir108"],fmt:"image/jpeg",tr:false,op:.92,note:"Live satellietbeeld van Meteosat (EUMETSAT), ongeveer elke 10–15 minuten bijgewerkt, ook 's nachts. Het meest recente beeld wordt getoond."},
+ light:{key:"eumli",layers:["mtg_fd:li_afa"],fmt:"image/png",tr:true,op:1,note:"Bliksem gemeten door de Lightning Imager op Meteosat Third Generation (EUMETSAT), meest recente interval. Ziet ook onweer boven zee."}};
+function loadEum(k,tryIdx=0){
+ const c=EUM[k];if(tryIdx>=c.layers.length){src(c.key,"err","tegels laden niet");$("mapNote").textContent="EUMETSAT-beeld tijdelijk niet beschikbaar.";return}
+ const lay=L.tileLayer.wms("https://view.eumetsat.int/geoserver/wms",{layers:c.layers[tryIdx],format:c.fmt,transparent:c.tr,version:"1.3.0",opacity:c.op,maxZoom:19,attribution:'Satelliet © <a href="https://view.eumetsat.int">EUMETSAT</a>'});
+ let ok=false,errs=0;lay.on("tileload",()=>{if(!ok){ok=true;src(c.key,"ok",c.layers[tryIdx].split(":")[1])}});
+ lay.on("tileerror",()=>{if(ok||++errs<3||state.overlay!==lay)return;state.map.removeLayer(lay);state.overlay=null;loadEum(k,tryIdx+1)});
+ state.overlay=lay.addTo(state.map);$("timeline").classList.add("hidden");
+ if(k==="light")setLegend("Weinig","Veel ontladingen","linear-gradient(90deg,#ffe08a,#ff9f43,#f05252)");else setLegend("","","transparent");
+ $("mapNote").textContent=c.note;
+}
+
+/* ---------- delen ---------- */
+$("shareBtn").onclick=async()=>{
+ const d=state.data;if(!d)return;const c=d.current;const txt=`${state.name.split(", ")[0]}: ${fmt(c.temperature_2m)}°, ${desc(c.weather_code,c.is_day)[1].toLowerCase()}. ${$("nowHead").textContent.replace(/^\S+\s/,"")}. ${$("summary").textContent}`;
+ try{if(navigator.share){await navigator.share({title:"WeerKompas",text:txt});return}}catch(e){if(e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(txt);toast("Weerbericht gekopieerd")}catch(e){toast(txt)}
+};
+
+function tides(h){const v=h?.sea_level_height_msl;if(!v||v.every(x=>x==null))return"";const n=nowS(),ev=[];for(let i=1;i<v.length-1;i++){if(v[i]==null||v[i-1]==null||v[i+1]==null||h.time[i]<n)continue;if(v[i]>v[i-1]&&v[i]>=v[i+1])ev.push(["Hoogwater",h.time[i],v[i]]);else if(v[i]<v[i-1]&&v[i]<=v[i+1])ev.push(["Laagwater",h.time[i],v[i]])}if(!ev.length)return"";return `<div class="chips" style="margin-top:10px">${ev.slice(0,4).map(e=>`<span class="chip">${e[0]==="Hoogwater"?"🌊":"🏖️"} ${e[0]} ${esc(tfmt(e[1],{weekday:"short",hour:"2-digit",minute:"2-digit"}))} · ${e[2]>=0?"+":""}${fmt(e[2]*100)} cm</span>`).join("")}</div><div class="tiny" style="margin-top:6px">Getij uit model (±1 uur, t.o.v. gemiddeld zeeniveau). Niet voor navigatie.</div>`}
+$("days").addEventListener("click",e=>{const r=e.target.closest("[data-day]");if(!r)return;const t=+r.dataset.day;state.dayFrom=nowS()>t&&nowS()<t+86400?null:t;state.hours=24;document.querySelectorAll("[data-hours]").forEach(x=>x.classList.toggle("active",x.dataset.hours==="24"&&!state.dayFrom));renderHours();renderDays();$("hourTitle").scrollIntoView({behavior:"smooth",block:"start"})});
+$("days").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.day)e.target.click()});
+updNotify();
+setInterval(()=>{if(document.visibilityState==="visible"&&state.data)loadNowcast(state.req).catch(()=>{})},5*60*1000);
 /* ---------- start ---------- */
-document.querySelectorAll("[data-hours]").forEach(b=>b.onclick=()=>{state.hours=+b.dataset.hours;document.querySelectorAll("[data-hours]").forEach(x=>x.classList.toggle("active",x===b));renderHours()});
+document.querySelectorAll("[data-hours]").forEach(b=>b.onclick=()=>{state.hours=+b.dataset.hours;state.dayFrom=null;renderDays();document.querySelectorAll("[data-hours]").forEach(x=>x.classList.toggle("active",x===b));renderHours()});
 document.querySelectorAll("[data-layer]").forEach(b=>b.onclick=()=>setLayer(b.dataset.layer));
 $("refresh").onclick=()=>loadAll();
 setInterval(()=>{if(document.visibilityState==="visible")loadAll()},15*60*1000);
-renderSources();renderFavs();updateFavBtn();initMap();loadAll();
+renderSources();renderFavs();updateFavBtn();initMap();
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(e=>console.warn("SW",e)));
+
+{const c=store.get("wk_cache",null);if(c&&c.k===state.lat.toFixed(3)+","+state.lon.toFixed(3)&&Date.now()-c.at<6*3600e3&&c.d?.hourly){try{state.data=c.d;$("placeName").textContent=state.name;renderMain();$("updated").textContent="Laatst bekend "+new Date(c.at).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})}catch(e){state.data=null}}}
+loadAll();
 }
 </script></body></html>
